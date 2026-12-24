@@ -28,6 +28,11 @@ Running log: what broke, what we tried, what fixed it.
 ## Why speculation hid so little of the model call
 - First pass, 12 tasks: the full transcript arrived a median 417 ms after speech ended, end of turn fired at 500 ms, and the call that produced the action took 784 ms. Only a median 72 ms of it was hidden.
 - Cause: a command commits only if its transcript equals the final one, so the useful call cannot start until the recognizer has delivered the last word. It starts late. The silence timer was not the limit, and an outdated request holding the slot cost time on only 2 of 12 tasks (62 and 271 ms).
-- Sweep on all clips, 2 reps each: ending the turn after 300, 350 and 400 ms of silence split 9, 8 and 6 of 24 instructions. 450 ms split none, apart from 1 of 24 when the text was requested after only 100 ms. We use text at 150 ms and end of turn at 450 ms.
+- Sweep on all clips, 2 reps each: ending the turn after 300, 350 and 400 ms of silence split 9, 8 and 6 of 24 instructions. 450 ms split none. One 450 ms config lost 2 of 24 instructions to the ghost fragment bug below, not to the threshold. We use text at 150 ms and end of turn at 450 ms.
 - Opening eight recognizer sessions at once left three that never connected. Sweeps now use four.
+
+## Ghost fragments from the recognizer
+- After a forced endpoint the recognizer sometimes sends a leftover partial ("Delete.") with no new speech behind it. We opened a new turn for it, the turn never closed, and the next instruction was merged into it and ignored.
+- It showed up as 20 s timeouts a few trials into the first full benchmark. That run was stopped and its 5 rows discarded.
+- Fix: once a flush has been answered, recognizer messages are ignored until the local silence detector hears speech again. Five listener tests cover it.
 

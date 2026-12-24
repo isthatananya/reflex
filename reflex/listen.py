@@ -104,11 +104,13 @@ class Listener:
         self.s, self.src = state, source
         self.ends: list[float] = []  # wall time at which chunk i ended
         self.connected = asyncio.Event()
+        self.flushed = False
         self._clear()
 
     def _clear(self):
         self.segs, self.live = [], ""  # finished recognizer segments and the one still changing
         self.quiet, self.pending = False, 0.0
+        self.settled = True  # no new speech since the last flush was answered
 
     @property
     def text(self) -> str:
@@ -157,17 +159,21 @@ class Listener:
         async for end, data in self.src.chunks():
             self.ends.append(end)
             await ws.send(data)
-            ev = vad.feed(data, self.text)
-            if ev == "voice":
-                self.quiet = False
-            elif ev == "flush":
-                # Get the text now; whether the turn is over is decided by the longer local timer.
-                self.pending = now()
+            if self._silence(vad.feed(data, self.text)):
                 await ws.send('{"type":"ForceEndpoint"}')
-            elif ev == "end":
-                self.quiet = True
-                self.s.trace.log("local_endpoint")
-            self._maybe_end()
+
+    def _silence(self, ev: str | None) -> bool:
+        """Handle a detector event. True means the recognizer should be asked for its text."""
+        if ev == "voice":
+            self.quiet = self.flushed = self.settled = False
+        elif ev == "flush":
+            # Get the text now; whether the turn is over is decided by the longer local timer.
+            self.pending, self.flushed = now(), True
+        elif ev == "end":
+            self.quiet = True
+            self.s.trace.log("local_endpoint")
+        self._maybe_end()
+        return ev == "flush"
 
     def _maybe_end(self):
         """The turn ends when the speaker has been quiet long enough and all requested text is in."""
@@ -190,8 +196,14 @@ class Listener:
             s.trace.log("stt_error", message=str(m)[:300])
             s.note(f"STT error: {m}")
         elif m["type"] == "Turn":
+            if self.settled:
+                # The recognizer can emit a leftover fragment after a forced endpoint, with no speech behind it.
+                if words(m["transcript"]):
+                    s.trace.log("stt_ghost", text=m["transcript"])
+                return
             if m["end_of_turn"]:
                 self.pending = 0.0
+                self.settled = self.flushed
             if not words(m["transcript"]):
                 return
             if s.final is not None or not self.text:

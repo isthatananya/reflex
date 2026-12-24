@@ -120,7 +120,8 @@ class Infer:
             while s.ready is None:
                 await asyncio.sleep(0.01)
             f, table, t0 = s.ready, s.table, now()
-            image = c.image == "always" or (c.image == "fallback" and not label_match(table.elements, g.transcript))
+            # Coordinate mode has no element table, so it always needs the screenshot.
+            image = c.coords or c.image == "always" or (c.image == "fallback" and not label_match(table.elements, g.transcript))
             s.consumed += image
             s.calls += 1
             s.trace.log("infer_start", gen=g.id, why=why, transcript=g.transcript, frame=f.id,

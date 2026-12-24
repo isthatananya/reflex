@@ -154,6 +154,14 @@ async def test_hybrid_sends_the_image_only_without_a_label_match():
         assert [e["image"] for e in evs(s, "infer_start")] == [False, True]
 
 
+async def test_coordinate_mode_always_gets_the_image():
+    m = FakeModel(lambda t, top, n: "DONE")
+    async with rig("list.html", m, coords=True) as (s, b):
+        hear(s, "click the red button", final=True)
+        await asyncio.sleep(0.3)
+        assert [e["image"] for e in evs(s, "infer_start")] == [True]
+
+
 async def test_no_calls_while_idle():
     m = FakeModel(lambda *a: "DONE")
     async with rig("form.html", m) as (s, b):

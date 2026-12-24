@@ -31,7 +31,7 @@ class Bench:
     async def trial(self, task, mode, rep, label):
         s, b, cfg = self.s, self.b, self.cfg
         cfg.speculation, cfg.coords = "nospec" not in label, "coords" in label
-        cfg.image = "never" if "noimage" in label else "fallback" if "hybrid" in label else "always"
+        cfg.image = "never" if "noimage" in label else "always" if "alwaysimage" in label else "fallback"
         clip = ROOT / f"clips/{task.name}.wav"
         speech = self.src.speech_seconds(clip)
         s.reset(Trace(cfg.trace_dir / self.run_id / f"{label}-{task.name}-{rep}.jsonl", task=task.name, mode=label, rep=rep), task.expect)
@@ -165,12 +165,12 @@ if __name__ == "__main__":
     p.add_argument("--no-speculation", action="store_true")
     p.add_argument("--coords", action="store_true")
     p.add_argument("--no-image", action="store_true", help="never send the screenshot")
-    p.add_argument("--hybrid-image", action="store_true", help="send it only when no element label is in the transcript")
+    p.add_argument("--always-image", action="store_true", help="send it on every call, not only when no element label is in the transcript")
     p.add_argument("--idle", type=int, nargs="?", const=60, help="idle test for N seconds")
     p.add_argument("--out", help="results file, default results/<run id>.jsonl")
     a = p.parse_args()
     cfg = Config(headless=True)
-    label = "reflex" + ("-nospec" if a.no_speculation else "") + ("-coords" if a.coords else "") + ("-noimage" if a.no_image else "-hybrid" if a.hybrid_image else "")
+    label = "reflex" + ("-nospec" if a.no_speculation else "") + ("-coords" if a.coords else "") + ("-noimage" if a.no_image else "-alwaysimage" if a.always_image else "")
     run_id = time.strftime("%m%d-%H%M%S")
     out = a.out or ROOT / f"results/{run_id}.jsonl"
     bench = Bench(cfg, run_id)
@@ -179,6 +179,6 @@ if __name__ == "__main__":
     else:
         modes = {"both": [("reflex", label), ("baseline", "baseline")], "reflex": [("reflex", label)], "baseline": [("baseline", "baseline")],
                  "ablation": [("reflex", "reflex"), ("reflex", "reflex-nospec"), ("reflex", "reflex-coords")],
-                 "image": [("reflex", "reflex"), ("reflex", "reflex-noimage"), ("reflex", "reflex-hybrid")]}[a.mode]
+                 "image": [("reflex", "reflex"), ("reflex", "reflex-noimage"), ("reflex", "reflex-alwaysimage")]}[a.mode]
         asyncio.run(bench.run(modes, a.reps, out, a.tasks))
     print("wrote", out)

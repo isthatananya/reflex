@@ -29,7 +29,7 @@ class Config:
     min_spec_words: int = 3
     speculation: bool = True
     coords: bool = False  # ablation: raw coordinates instead of element ids
-    image: str = "always"  # always, never, or fallback: only when no element label is in the transcript
+    image: str = "fallback"  # always, never, or fallback: only when no element label is in the transcript
     max_steps: int = 8
     settle_ms: int = 250  # longest wait for the page to react before a follow-up inference
 

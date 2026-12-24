@@ -20,8 +20,9 @@ class Config:
     stt_url: str = "wss://streaming.assemblyai.com/v3/ws"
     stt_model: str = "assemblyai-stt-3-7-realtime-agent"
     stt_mode: str = "min_latency"
-    min_turn_silence_ms: int = 300
-    max_turn_silence_ms: int = 900
+    endpoint_ms: int = 450  # local silence before we force the end of the turn, 0 to leave it to the server
+    min_turn_silence_ms: int = 600
+    max_turn_silence_ms: int = 1300
     chunk_ms: int = 50
 
     min_spec_words: int = 3

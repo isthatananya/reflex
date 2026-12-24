@@ -110,4 +110,5 @@ async def main():
             for b in r[-1]:
                 print(r[0], r[1], b)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

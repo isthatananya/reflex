@@ -90,12 +90,30 @@ class State:
         self.committed = -1  # generation allowed to act
         self.gate = asyncio.Event()  # pulsed whenever gen or committed changes
         self.queue: asyncio.Queue = asyncio.Queue()
+        self.seq_before_action = 0
         self.history: list[str] = []
         self.idle = asyncio.Event()
         self.idle.set()
         self.ms: dict[str, float] = {}
         self.calls = 0
         self.log_lines: list[str] = []
+
+    def reset(self, trace, expect=None):
+        """Fresh trial on the same sockets and browser. Turn and generation counters keep rising."""
+        self.trace, self.expect = trace, expect
+        self.captured = self.dropped = self.consumed = self.calls = 0
+        self.partial, self.final, self.last_word_end, self.previous = "", None, None, ""
+        self.history, self.ms, self.log_lines = [], {}, []
+        self.gen += 1
+        self.pulse()
+        self.wake.clear()
+        self.idle.set()
+
+    def finish(self, why: str):
+        self.trace.log("intent_done", why=why, actions=list(self.history))
+        self.note(f"done ({why})")
+        self.previous = self.final or self.partial
+        self.idle.set()
 
     def note(self, line: str):
         self.log_lines = (self.log_lines + [line])[-8:]

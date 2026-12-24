@@ -1,0 +1,13 @@
+click_submit|Click submit.
+submit|Click the submit button.
+delete_milk|Delete the milk.
+open_settings|Open the settings dialog.
+scroll_down|Scroll down the page.
+red_blue|Click the red, no, the blue button.
+milk_bread|Delete the milk, no, delete the bread.
+alice_maria|Type Alice, no, type Maria in the name field.
+fill_form|Type Maria in the name field, choose India as the country, and click submit.
+notify_save|Open settings, turn on notifications, and save.
+eggs_green|Delete the eggs and then click the green button.
+approve|Click the approve button.
+archive|Click the archive button.

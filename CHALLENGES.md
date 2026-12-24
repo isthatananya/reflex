@@ -20,3 +20,14 @@ Running log: what broke, what we tried, what fixed it.
 ## Hanging connections
 - Some AssemblyAI handshakes hang until timeout (1 of 6 in a test) while the next opens in about 1 s. Fix: 4 s open timeout and retry.
 
+## Third probe round, with an OpenRouter key
+- Gemini rejects reasoning effort "none" (HTTP 400). "minimal" works and reported zero reasoning tokens.
+- p50 to the first command with ids: Gemini 3.5 Flash-Lite 1379 ms, Gemini 3.8 Flash 2466 ms, DeepSeek V4.1 Flash 839 ms in the same run. DeepSeek stays.
+- Gemini scored 1/5 with coordinates because it answered on a 0 to 1000 scale despite the prompt asking for pixels. With ids it scored 5/5. DeepSeek scored 5/5 in both, so the baseline is not handicapped by the coordinate format.
+
+## Why speculation hid so little of the model call
+- First pass, 12 tasks: the full transcript arrived a median 417 ms after speech ended, end of turn fired at 500 ms, and the call that produced the action took 784 ms. Only a median 72 ms of it was hidden.
+- Cause: a command commits only if its transcript equals the final one, so the useful call cannot start until the recognizer has delivered the last word. It starts late. The silence timer was not the limit, and an outdated request holding the slot cost time on only 2 of 12 tasks (62 and 271 ms).
+- Sweep on all clips, 2 reps each: ending the turn after 300, 350 and 400 ms of silence split 9, 8 and 6 of 24 instructions. 450 ms split none, apart from 1 of 24 when the text was requested after only 100 ms. We use text at 150 ms and end of turn at 450 ms.
+- Opening eight recognizer sessions at once left three that never connected. Sweeps now use four.
+

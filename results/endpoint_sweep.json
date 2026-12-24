@@ -1,0 +1,1256 @@
+[
+ {
+  "config": [
+   "assemblyai-stt-3-7-realtime-agent",
+   200,
+   450
+  ],
+  "rows": [
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 469.11168098449707,
+    "eot": 543.358564376831
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 504.08220291137695,
+    "eot": 504.086971282959
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 216.4626121520996,
+    "eot": 457.16166496276855
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 427.5093078613281,
+    "eot": 529.7229290008545
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button."
+    ],
+    "text": 559.2997074127197,
+    "eot": 559.3054294586182
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 495.34058570861816,
+    "eot": 495.3432083129883
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 75.59990882873535,
+    "eot": 459.63191986083984
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 501.47461891174316,
+    "eot": 501.56307220458984
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 127.14242935180664,
+    "eot": 518.1491374969482
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 549.3619441986084,
+    "eot": 580.5075168609619
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 585.0565433502197,
+    "eot": 610.0237369537354
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 491.30868911743164,
+    "eot": 493.2727813720703
+   },
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 565.8955574035645,
+    "eot": 565.9010410308838
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 589.2815589904785,
+    "eot": 589.2884731292725
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 431.7622184753418,
+    "eot": 452.7111053466797
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 976.0427474975586,
+    "eot": 1011.4140510559082
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button,"
+    ],
+    "text": 659.8081588745117,
+    "eot": 1449.8229026794434
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 1076.676368713379,
+    "eot": 1076.6808986663818
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 7.086753845214844,
+    "eot": 488.0373477935791
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 523.0100154876709,
+    "eot": 523.0159759521484
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 488.4629249572754,
+    "eot": 537.3764038085938
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 505.828857421875,
+    "eot": 505.8321952819824
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 550.3723621368408,
+    "eot": 584.7733020782471
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 535.4840755462646,
+    "eot": 536.9565486907959
+   }
+  ]
+ },
+ {
+  "config": [
+   "assemblyai-stt-3-7-realtime-agent",
+   150,
+   450
+  ],
+  "rows": [
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 466.8607711791992,
+    "eot": 467.30971336364746
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 402.88472175598145,
+    "eot": 435.7304573059082
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 271.76904678344727,
+    "eot": 413.6338233947754
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 375.7967948913574,
+    "eot": 482.53488540649414
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button."
+    ],
+    "text": 472.4395275115967,
+    "eot": 474.11298751831055
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 440.1874542236328,
+    "eot": 440.1888847351074
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 74.03349876403809,
+    "eot": 449.1903781890869
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 475.7721424102783,
+    "eot": 477.69832611083984
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 116.68705940246582,
+    "eot": 440.7494068145752
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 489.8509979248047,
+    "eot": 504.34303283691406
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 455.85036277770996,
+    "eot": 466.05396270751953
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 464.88356590270996,
+    "eot": 503.19957733154297
+   },
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 450.1979351043701,
+    "eot": 451.14994049072266
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 531.6603183746338,
+    "eot": 532.7777862548828
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 306.6210746765137,
+    "eot": 435.04953384399414
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 1029.482126235962,
+    "eot": 1035.449504852295
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button."
+    ],
+    "text": 788.2208824157715,
+    "eot": 1502.3057460784912
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 862.1187210083008,
+    "eot": 862.1230125427246
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 48.86150360107422,
+    "eot": 446.4762210845947
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 480.1774024963379,
+    "eot": 480.18360137939453
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 120.93591690063477,
+    "eot": 477.8919219970703
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 509.4256401062012,
+    "eot": 509.4301700592041
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 441.88785552978516,
+    "eot": 491.2850856781006
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 458.8749408721924,
+    "eot": 491.8680191040039
+   }
+  ]
+ },
+ {
+  "config": [
+   "assemblyai-stt-3-7-realtime-agent",
+   100,
+   450
+  ],
+  "rows": [
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 432.6598644256592,
+    "eot": 450.4272937774658
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 390.9163475036621,
+    "eot": 438.89713287353516
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 161.49044036865234,
+    "eot": 417.2940254211426
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 371.42181396484375,
+    "eot": 474.8842716217041
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button."
+    ],
+    "text": 437.0579719543457,
+    "eot": 477.6146411895752
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 384.2313289642334,
+    "eot": 424.97825622558594
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 68.76373291015625,
+    "eot": 448.64392280578613
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 432.6937198638916,
+    "eot": 480.7627201080322
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 110.56780815124512,
+    "eot": 444.14710998535156
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 444.02575492858887,
+    "eot": 465.9690856933594
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the Approve button."
+    ],
+    "text": 445.51992416381836,
+    "eot": 469.465970993042
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the Archive button."
+    ],
+    "text": 417.9685115814209,
+    "eot": 441.3158893585205
+   },
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the Submit button."
+    ],
+    "text": 403.9945602416992,
+    "eot": 454.5764923095703
+   },
+   {
+    "task": "delete_milk",
+    "cut": true,
+    "good": false,
+    "heard": [],
+    "text": 494.6248531341553,
+    "eot": null
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": false,
+    "heard": [
+     "Delete the milk. Open the settings dialog."
+    ],
+    "text": null,
+    "eot": 431.84351921081543
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 1033.3871841430664,
+    "eot": 1036.2932682037354
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button."
+    ],
+    "text": 1096.189260482788,
+    "eot": 1096.1933135986328
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 535.5205535888672,
+    "eot": 535.5257987976074
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 393.76068115234375,
+    "eot": 429.1341304779053
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 416.0764217376709,
+    "eot": 479.9365997314453
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 122.11346626281738,
+    "eot": 446.4726448059082
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 433.6667060852051,
+    "eot": 463.74964714050293
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 414.45422172546387,
+    "eot": 457.3531150817871
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 408.3998203277588,
+    "eot": 442.65198707580566
+   }
+  ]
+ },
+ {
+  "config": [
+   "assemblyai-stt-3-7-realtime-agent",
+   100,
+   300
+  ],
+  "rows": [
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 432.2774410247803,
+    "eot": 432.2810173034668
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 382.190465927124,
+    "eot": 382.19738006591797
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 236.8628978729248,
+    "eot": 384.2010498046875
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 437.24775314331055,
+    "eot": 437.2515678405762
+   },
+   {
+    "task": "red_blue",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Click the red",
+     "No. The blue button."
+    ],
+    "text": null,
+    "eot": 425.16326904296875
+   },
+   {
+    "task": "milk_bread",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Delete the milk.",
+     "No. Delete the bread."
+    ],
+    "text": null,
+    "eot": 375.7598400115967
+   },
+   {
+    "task": "alice_maria",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Type Alice.",
+     "No. Type Maria in the name field."
+    ],
+    "text": null,
+    "eot": 383.42881202697754
+   },
+   {
+    "task": "fill_form",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Type Maria in the name field.",
+     "Choose India as the country.",
+     "And click submit."
+    ],
+    "text": null,
+    "eot": 465.73853492736816
+   },
+   {
+    "task": "notify_save",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Open settings. Turn on notifications.",
+     "And save."
+    ],
+    "text": null,
+    "eot": 420.87459564208984
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 423.9006042480469,
+    "eot": 423.9060878753662
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 454.3907642364502,
+    "eot": 454.39624786376953
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 411.90481185913086,
+    "eot": 411.9117259979248
+   },
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 436.2344741821289,
+    "eot": 436.23876571655273
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 464.9016857147217,
+    "eot": 489.06707763671875
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 402.27222442626953,
+    "eot": 402.2786617279053
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 1115.4003143310547,
+    "eot": 1118.3319091796875
+   },
+   {
+    "task": "red_blue",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Click the red",
+     "No. The blue button."
+    ],
+    "text": null,
+    "eot": 1186.7218017578125
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 662.7757549285889,
+    "eot": 662.7824306488037
+   },
+   {
+    "task": "alice_maria",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Type Alice.",
+     "No. Type Maria in the name field."
+    ],
+    "text": null,
+    "eot": 384.0043544769287
+   },
+   {
+    "task": "fill_form",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Type Maria in the name field.",
+     "Choose India as the country.",
+     "And click submit."
+    ],
+    "text": null,
+    "eot": 462.51511573791504
+   },
+   {
+    "task": "notify_save",
+    "cut": true,
+    "good": false,
+    "heard": [
+     "Open settings. Turn on notifications.",
+     "And save."
+    ],
+    "text": null,
+    "eot": 410.39156913757324
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 409.14416313171387,
+    "eot": 457.7221870422363
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 451.3521194458008,
+    "eot": 451.35498046875
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 423.9788055419922,
+    "eot": 423.983097076416
+   }
+  ]
+ },
+ {
+  "config": [
+   "universal-3-6-pro",
+   100,
+   450
+  ],
+  "rows": [
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": 472.31554985046387,
+    "eot": 472.3222255706787
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 420.7775592803955,
+    "eot": 421.6749668121338
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 164.78300094604492,
+    "eot": 416.2290096282959
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 340.2576446533203,
+    "eot": 451.1709213256836
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button,"
+    ],
+    "text": 484.943151473999,
+    "eot": 485.69774627685547
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 436.5806579589844,
+    "eot": 436.5828037261963
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": 330.40833473205566,
+    "eot": 425.44054985046387
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 506.32691383361816,
+    "eot": 536.752462387085
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open Settings. Turn on notifications. And save."
+    ],
+    "text": 428.09343338012695,
+    "eot": 452.1653652191162
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 458.8613510131836,
+    "eot": 466.14575386047363
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 454.2820453643799,
+    "eot": 475.7115840911865
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 441.00165367126465,
+    "eot": 441.5936470031738
+   },
+   {
+    "task": "submit",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the submit button."
+    ],
+    "text": -307.9864978790283,
+    "eot": 482.32436180114746
+   },
+   {
+    "task": "delete_milk",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk."
+    ],
+    "text": 551.1465072631836,
+    "eot": 551.1515140533447
+   },
+   {
+    "task": "open_settings",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open the settings dialog."
+    ],
+    "text": 361.6814613342285,
+    "eot": 398.1928825378418
+   },
+   {
+    "task": "scroll_down",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Scroll down the page."
+    ],
+    "text": 676.4969825744629,
+    "eot": 1090.8384323120117
+   },
+   {
+    "task": "red_blue",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the red No. The blue button"
+    ],
+    "text": 1171.1034774780273,
+    "eot": 1171.1070537567139
+   },
+   {
+    "task": "milk_bread",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the milk. No. Delete the bread."
+    ],
+    "text": 755.6214332580566,
+    "eot": 792.2472953796387
+   },
+   {
+    "task": "alice_maria",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Alice. No. Type Maria in the name field."
+    ],
+    "text": -13.140201568603516,
+    "eot": 438.56143951416016
+   },
+   {
+    "task": "fill_form",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Type Maria in the name field. Choose India as the country. And click submit."
+    ],
+    "text": 467.73600578308105,
+    "eot": 489.60185050964355
+   },
+   {
+    "task": "notify_save",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Open settings. Turn on notifications. And save."
+    ],
+    "text": 462.568998336792,
+    "eot": 487.3065948486328
+   },
+   {
+    "task": "eggs_green",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Delete the eggs and then click the green button."
+    ],
+    "text": 469.74945068359375,
+    "eot": 469.7551727294922
+   },
+   {
+    "task": "approve",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the approve button."
+    ],
+    "text": 415.50421714782715,
+    "eot": 477.60820388793945
+   },
+   {
+    "task": "archive",
+    "cut": false,
+    "good": true,
+    "heard": [
+     "Click the archive button."
+    ],
+    "text": 421.2346076965332,
+    "eot": 452.50630378723145
+   }
+  ]
+ }
+]

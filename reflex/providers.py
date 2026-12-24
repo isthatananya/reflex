@@ -35,7 +35,9 @@ class Model:
         b = {"model": c.model, "messages": messages, "max_tokens": c.max_tokens, "temperature": 0, "stream": stream}
         if c.reasoning_effort:
             if c.provider == "openrouter":
-                b["reasoning"] = {"effort": c.reasoning_effort}
+                # Gemini rejects "none"; "minimal" gave zero reasoning tokens when checked.
+                gemini = c.model.startswith("google/") and c.reasoning_effort == "none"
+                b["reasoning"] = {"effort": "minimal" if gemini else c.reasoning_effort}
             else:
                 b["reasoning_effort"] = c.reasoning_effort
         if stream:

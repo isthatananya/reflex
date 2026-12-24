@@ -1,5 +1,29 @@
 # Benchmarks
 
+Reflex against a sequential screenshot, model, act loop on the same model (DeepSeek V4.1 Flash on Fireworks), same speech recognizer and same end-of-turn setting. 12 tasks x 3 reps x 2 modes, interleaved, run on Dec 25 2026 from India on Windows 11.
+
+## Summary
+
+- **Reflex misses the one second target.** Median 1313 ms from the end of speech to the first action, with 5 of 36 trials under a second. The baseline median is 1848 ms, with none under a second.
+- **It is 535 ms faster at the median** (95% CI 324 to 645).
+- **It completed 36 of 36 trials, the baseline 28 of 36.** All 8 baseline failures were clicks at coordinates where the page had since moved.
+- **Element ids explain the reliability gap.** Reflex with coordinates failed 7 of 36 trials, on three of the same tasks, and with ids it failed none.
+- **Speculation is not proven to help the median.** Without it, the median was 30 ms slower (95% CI -16 to 78). It roughly doubles model calls. With ids, all 9 sub-second trials in that run had speculation on.
+
+![Latency distribution](docs/latency_cdf.png)
+
+![Stage medians](docs/stages.png)
+
+## Where the time goes
+
+About 470 ms goes to detecting that speech has ended and about 800 ms to the model. Local work after the model answers takes about 8 ms.
+
+Speculation was meant to hide the model call inside the speech. It rarely can, because a command only commits when its transcript equals the final one, and the recognizer delivers the last word about 450 ms after it was spoken. On short commands the useful call therefore starts at about the same moment the turn ends.
+
+Much of the gap to the baseline comes from streaming over a warm connection with a small image. The baseline opens a new client per call and sends a full resolution PNG, as a simple sequential loop would. Its median model call was 1262 ms against 830 ms.
+
+## Results
+
 <!-- tables:start -->
 ### Voice to first action (ms, from the last audible sample)
 
@@ -7,8 +31,6 @@
 |---|---|---|---|---|---|
 | Reflex | 36 | 1313 | 1855 | 2089 | 5/36 |
 | Baseline | 36 | 1848 | 2369 | 3128 | 0/36 |
-| Reflex, no speculation | 36 | 1230 | 1473 | 1933 | 0/36 |
-| Reflex, coordinates | 36 | 1201 | 1730 | 1863 | 5/36 |
 
 Median difference, baseline minus Reflex: **535 ms** (bootstrap 95% CI 324 to 645, 36 paired trials).
 
@@ -18,8 +40,6 @@ Median difference, baseline minus Reflex: **535 ms** (bootstrap 95% CI 324 to 64
 |---|---|---|---|---|---|---|
 | Reflex | 36/36 | 0/48 (0.0%) | 0 | 2.25 | 1.17 | 2890 |
 | Baseline | 28/36 | 8/48 (16.7%) | 0 | 1.08 | 0.00 | 1781 |
-| Reflex, no speculation | 36/36 | 0/48 (0.0%) | 0 | 1.08 | 0.00 | 1536 |
-| Reflex, coordinates | 29/36 | 7/48 (14.6%) | 0 | 2.47 | 1.31 | 2822 |
 
 ### By task type
 
@@ -36,8 +56,6 @@ Median difference, baseline minus Reflex: **535 ms** (bootstrap 95% CI 324 to 64
 |---|---|---|---|---|---|
 | Reflex | 472 | 803 | 8 | 0 | 830 |
 | Baseline | 470 | 1262 | 75 | 0 | 1262 |
-| Reflex, no speculation | 448 | 763 | 6 | 0 | 763 |
-| Reflex, coordinates | 457 | 720 | 5 | 25 | 741 |
 
 ### Frames (Reflex)
 
@@ -48,6 +66,36 @@ Median difference, baseline minus Reflex: **535 ms** (bootstrap 95% CI 324 to 64
 ### Idle
 
 60 s with no speech: Reflex made **0** model calls while 1845 frames arrived. A loop polling at 2 FPS would make 120 (computed, not run).
+
+### Ablations
+
+A separate run with all three variants interleaved, so compare within this section only.
+
+| Mode | n | p50 | p90 | p99 | Under 1 s |
+|---|---|---|---|---|---|
+| Reflex | 36 | 1176 | 1341 | 1850 | 9/36 |
+| Reflex, no speculation | 36 | 1206 | 1664 | 1804 | 0/36 |
+| Reflex, coordinates | 36 | 1164 | 1320 | 1758 | 10/36 |
+
+| Mode | Success | Misclicks | Stale drops | Calls per task | Wasted calls per task | Prompt tokens per task |
+|---|---|---|---|---|---|---|
+| Reflex | 36/36 | 0/48 (0.0%) | 0 | 2.28 | 1.17 | 2853 |
+| Reflex, no speculation | 36/36 | 0/48 (0.0%) | 0 | 1.08 | 0.00 | 1537 |
+| Reflex, coordinates | 29/36 | 7/48 (14.6%) | 0 | 2.28 | 1.19 | 2607 |
+
+Median by task type (ms):
+
+| Mode | simple | correction | multi | drift |
+|---|---|---|---|---|
+| Reflex | 1170 | 1180 | 1158 | 1242 |
+| Reflex, no speculation | 1260 | 1163 | 1229 | 1209 |
+| Reflex, coordinates | 1231 | 964 | 1211 | 1075 |
+
+Reflex, no speculation minus Reflex, median difference: 30 ms (95% CI -16 to 78, 36 pairs).
+
+Reflex, coordinates minus Reflex, median difference: -12 ms (95% CI -132 to 51, 36 pairs).
+
+Clicks where the element table had changed between the model's view and the dispatch: 5 of 48 (Reflex, main run).
 
 ### Every failed trial
 
@@ -61,11 +109,30 @@ Median difference, baseline minus Reflex: **535 ms** (bootstrap 95% CI 324 to 64
 | Baseline | eggs_green | 2 | Delete the eggs and then click the green button. | CLICK 986 235; CLICK 425 437 | 1 |  |
 | Baseline | approve | 2 | Click the approve button. | CLICK 300 135 | 1 |  |
 | Baseline | archive | 2 | Click the archive button. | CLICK 297 197 | 1 |  |
-| Reflex, coordinates | eggs_green | 0 | Delete the eggs and then click the green button. | CLICK 590 140; CLICK 255 262 | 1 |  |
-| Reflex, coordinates | approve | 0 | Click the approve button. | CLICK 180 82 | 1 |  |
+| Reflex, coordinates | eggs_green | 0 | Delete the eggs and then click the green button. | CLICK 590 141; CLICK 255 263 | 1 |  |
+| Reflex, coordinates | approve | 0 | Click the Approve button. | CLICK 180 80 | 1 |  |
 | Reflex, coordinates | archive | 0 | Click the archive button. | CLICK 180 118 | 1 |  |
-| Reflex, coordinates | eggs_green | 1 | Delete the eggs and then click the green button. | CLICK 590 141; CLICK 255 262 | 1 |  |
-| Reflex, coordinates | approve | 1 | Click the approve button. | CLICK 180 82 | 1 |  |
-| Reflex, coordinates | eggs_green | 2 | Delete the eggs and then click the green button. | CLICK 590 141; CLICK 255 262 | 1 |  |
-| Reflex, coordinates | approve | 2 | Click the approve button. | CLICK 180 82 | 1 |  |
+| Reflex, coordinates | eggs_green | 1 | Delete the eggs and then click the green button. | CLICK 590 141; CLICK 255 264 | 1 |  |
+| Reflex, coordinates | approve | 1 | Click the Approve button. | CLICK 180 80 | 1 |  |
+| Reflex, coordinates | eggs_green | 2 | Delete the eggs and then click the green button. | CLICK 590 141; CLICK 255 263 | 1 |  |
+| Reflex, coordinates | approve | 2 | Click the Approve button. | CLICK 180 82 | 1 |  |
 <!-- tables:end -->
+
+## Method
+
+- **Clock.** Latency runs from the last audible sample of the clip to just before the input event is sent. The recognizer's own word-end times are not used, because they run late and grow with the silence threshold.
+- **First action.** Latency covers the first action whether or not the trial succeeded.
+- **Misclick.** The element under the pointer just before dispatch is not one the task allows.
+- **Success.** Read from page state 0.5 s after the agent finishes.
+- **Confidence intervals.** 10,000 bootstrap resamples of (task, rep) pairs.
+- **Tokens.** Cancelled requests report no usage, so Reflex token counts are a lower bound.
+
+## Limits
+
+- 36 trials per mode is small. p99 is close to the single worst trial.
+- Voices are synthetic and the audio is clean. A real voice in a real room was not measured.
+- The pages are our own and simple. A live strip on each page keeps the screencast busy, since a static page sends almost no frames.
+- On drift tasks the banner time is random, uniform over about 0 to 2 s after speech ends, and the same for both modes. All six draws fell between about 0.5 and 1.4 s, which is when the baseline is waiting on the model. Its 1 of 6 there is probably worse than typical.
+- No element vanished between inference and dispatch, so the stale drop path shows 0 here. It is covered by an offline test.
+- Speech thresholds were tuned on the same clips used for the benchmark. Both modes share them.
+- Both ablations were first run after the main benchmark instead of interleaved with it. Those files are kept as `results/*_sequential.jsonl`. There, speculation looked 83 ms worse than the main run. The tables use the interleaved rerun.

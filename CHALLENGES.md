@@ -36,3 +36,14 @@ Running log: what broke, what we tried, what fixed it.
 - It showed up as 20 s timeouts a few trials into the first full benchmark. That run was stopped and its 5 rows discarded.
 - Fix: once a flush has been answered, recognizer messages are ignored until the local silence detector hears speech again. Five listener tests cover it.
 
+## An ablation that misled us
+- The first no-speculation run came after the main benchmark and looked faster than Reflex (1230 ms against 1313 ms). Model latency drifts over minutes, so runs at different times cannot be compared.
+- Fix: rerun with all variants interleaved. Without speculation the median was 30 ms slower, 95% CI -16 to 78. The typical benefit is not proven, and speculation roughly doubles model calls.
+
+## Pages that move
+- All 8 baseline failures were clicks on a point where the target used to be. Three came from the agent's own first click: deleting a row moved the button it wanted next.
+- Fix in Reflex: commands name an element id, and the element is looked up in the live page right before the click. 0 misclicks in 48 clicks. With coordinates instead of ids, Reflex failed the same way in 7 of 36 trials.
+
+## Still open
+- The median is 1.3 s, not under 1 s. The model call (about 800 ms, of which about 150 ms is network) and end-of-turn detection (about 470 ms) are both hard floors with this setup. A model hosted closer or a faster recognizer would help most.
+- Not measured with a real voice.

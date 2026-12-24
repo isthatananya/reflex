@@ -123,21 +123,21 @@ def charts(rx, bl):
 def main():
     rows, idle = load("main"), load("idle")
     rx, bl = ([r for r in rows if r["mode"] == m] for m in ("reflex", "baseline"))
-    abl = [(NAMES[k], load(f)) for k, f in (("reflex-nospec", "ablation_nospec"), ("reflex-coords", "ablation_coords"))]
-    abl = [(n, r) for n, r in abl if r]
+    ab = load("ablation")
+    abl = [(NAMES[m], [r for r in ab if r["mode"] == m]) for m in ("reflex", "reflex-nospec", "reflex-coords")] if ab else []
     d, lo, hi, n = paired_ci(rx, bl)
     P = []
     P.append("### Voice to first action (ms, from the last audible sample)\n\n" + table(
-        ["Mode", "n", "p50", "p90", "p99", "Under 1 s"], [latency(rx, "Reflex"), latency(bl, "Baseline"), *(latency(r, n_) for n_, r in abl)]))
+        ["Mode", "n", "p50", "p90", "p99", "Under 1 s"], [latency(rx, "Reflex"), latency(bl, "Baseline")]))
     P.append(f"Median difference, baseline minus Reflex: **{d:.0f} ms** (bootstrap 95% CI {lo:.0f} to {hi:.0f}, {n} paired trials).")
     P.append("### Outcomes\n\n" + table(["Mode", "Success", "Misclicks", "Stale drops", "Calls per task", "Wasted calls per task", "Prompt tokens per task"],
-                                          [quality(rx, "Reflex"), quality(bl, "Baseline"), *(quality(r, n_) for n_, r in abl)]))
+                                          [quality(rx, "Reflex"), quality(bl, "Baseline")]))
     kinds = ["simple", "correction", "multi", "drift"]
     P.append("### By task type\n\n" + table(["Type", "Reflex success", "Baseline success", "Reflex p50", "Baseline p50"], [
         [k, *(f"{sum(r['ok'] for r in s if r['kind'] == k)}/{sum(r['kind'] == k for r in s)}" for s in (rx, bl)),
          *(pct(vals([r for r in s if r["kind"] == k]), 50) for s in (rx, bl))] for k in kinds]))
     S = []
-    for name, r in (("Reflex", rx), ("Baseline", bl), *abl):
+    for name, r in (("Reflex", rx), ("Baseline", bl)):
         m = np.median(stages(r), axis=0)
         S.append([name, *(f"{x:.0f}" for x in m)])
     P.append("### Stage medians for the first action (ms)\n\n" + table(["Mode", "End of turn", "Model time after end of turn", "Screenshot, checks, dispatch", "Model time hidden", "Whole model call"], S))
@@ -148,7 +148,17 @@ def main():
     if idle:
         i = idle[-1]
         P.append(f"### Idle\n\n{i['seconds']} s with no speech: Reflex made **{i['calls']}** model calls while {i['frames_captured']} frames arrived. A loop polling at 2 FPS would make {i['naive_2fps_calls_computed']} (computed, not run).")
+    if abl:
+        P.append("### Ablations\n\nA separate run with all three variants interleaved, so compare within this section only.\n\n"
+                 + table(["Mode", "n", "p50", "p90", "p99", "Under 1 s"], [latency(r, n_) for n_, r in abl]) + "\n\n"
+                 + table(["Mode", "Success", "Misclicks", "Stale drops", "Calls per task", "Wasted calls per task", "Prompt tokens per task"], [quality(r, n_) for n_, r in abl])
+                 + "\n\nMedian by task type (ms):\n\n" + table(["Mode", *kinds], [[n_, *(pct(vals([x for x in r if x["kind"] == k]), 50) for k in kinds)] for n_, r in abl]))
+        for n_, r in abl[1:]:
+            d2, lo2, hi2, k2 = paired_ci(abl[0][1], r)
+            P.append(f"{n_} minus Reflex, median difference: {d2:.0f} ms (95% CI {lo2:.0f} to {hi2:.0f}, {k2} pairs).")
     bad = [(r["mode"], r) for s in (rx, bl, *(r for _, r in abl)) for r in s if not r["ok"]]
+    moved = [sum(r["moved_targets"] for r in s) for s in (rx,)]
+    P.append(f"Clicks where the element table had changed between the model's view and the dispatch: {moved[0]} of {sum(r['clicks'] for r in rx)} (Reflex, main run).")
     if bad:
         P.append("### Every failed trial\n\n" + table(["Mode", "Task", "Rep", "Heard", "Actions", "Misclicks", "Errors"], [
             [NAMES[m], r["task"], r["rep"], r["transcript"], "; ".join(r["actions"]) or "none", r["misclicks"], len(r["errors"]) or ""] for m, r in bad]))

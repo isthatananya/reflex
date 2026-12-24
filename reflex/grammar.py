@@ -28,6 +28,12 @@ def same(a: str, b: str) -> bool:
     return words(a) == words(b)
 
 
+def label_match(elements: list, transcript: str) -> bool:
+    """True when every word of some element's label was spoken. Bracketed state such as (checked) is ignored."""
+    said = set(words(transcript))
+    return any(w and set(w) <= said for w in (words(e["label"].split(" (")[0]) for e in elements))
+
+
 def revises(old: str, new: str) -> bool:
     """True when new changes words already in old, rather than only appending."""
     o = words(old)

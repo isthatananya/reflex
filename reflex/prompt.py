@@ -126,7 +126,7 @@ def system(coords: bool) -> str:
     return _XY if coords else _IDS
 
 
-def messages(coords: bool, table, image_url: str, size: tuple[int, int], transcript: str, history: list[str], previous: str = "") -> list:
+def messages(coords: bool, table, image_url: str | None, size: tuple[int, int], transcript: str, history: list[str], previous: str = "") -> list:
     """Order matters for prefix caching: static text, element table, image, transcript."""
     if coords:
         top = f"Screenshot size: {size[0]}x{size[1]} pixels"
@@ -138,7 +138,6 @@ def messages(coords: bool, table, image_url: str, size: tuple[int, int], transcr
     if previous:
         tail += f"Previous instruction, already handled, only for context: {previous}\n"
     tail += f"Actions already taken: {'; '.join(history) if history else 'none'}\nInstruction: {transcript}"
+    image = {"type": "image_url", "image_url": {"url": image_url}} if image_url else {"type": "text", "text": "No screenshot for this request. Use the element table."}
     return [{"role": "system", "content": system(coords)},
-            {"role": "user", "content": [{"type": "text", "text": top},
-                                         {"type": "image_url", "image_url": {"url": image_url}},
-                                         {"type": "text", "text": tail}]}]
+            {"role": "user", "content": [{"type": "text", "text": top}, image, {"type": "text", "text": tail}]}]

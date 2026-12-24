@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from .grammar import parse, revises, same, words
+from .grammar import label_match, parse, revises, same, words
 from .prompt import messages
 from .providers import ModelError
 from .state import Command, State, now
@@ -120,11 +120,12 @@ class Infer:
             while s.ready is None:
                 await asyncio.sleep(0.01)
             f, table, t0 = s.ready, s.table, now()
-            s.consumed += 1
+            image = c.image == "always" or (c.image == "fallback" and not label_match(table.elements, g.transcript))
+            s.consumed += image
             s.calls += 1
             s.trace.log("infer_start", gen=g.id, why=why, transcript=g.transcript, frame=f.id,
-                        frame_age_ms=round((t0 - f.t) * 1000, 1), table=table.version)
-            msg = messages(c.coords, table, f"data:image/jpeg;base64,{f.b64}", (c.model_width, c.model_height),
+                        frame_age_ms=round((t0 - f.t) * 1000, 1), table=table.version, image=image)
+            msg = messages(c.coords, table, f"data:image/jpeg;base64,{f.b64}" if image else None, (c.model_width, c.model_height),
                            g.transcript, s.history, s.previous)
             buf, usage, first, n = "", {}, True, 0
 

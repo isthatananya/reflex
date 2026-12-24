@@ -144,6 +144,16 @@ async def test_new_speech_replaces_a_running_instruction():
         assert await b.js("S.clicks") == ["green"]
 
 
+async def test_hybrid_sends_the_image_only_without_a_label_match():
+    m = FakeModel(lambda t, top, n: "DONE")
+    async with rig("list.html", m, image="fallback") as (s, b):
+        hear(s, "click the red button", final=True)
+        await asyncio.sleep(0.3)
+        hear(s, "press the colour of the sky", final=True, turn=1)
+        await asyncio.sleep(0.3)
+        assert [e["image"] for e in evs(s, "infer_start")] == [False, True]
+
+
 async def test_no_calls_while_idle():
     m = FakeModel(lambda *a: "DONE")
     async with rig("form.html", m) as (s, b):

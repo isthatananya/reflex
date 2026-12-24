@@ -1,4 +1,4 @@
-from reflex.grammar import parse, revises, same
+from reflex.grammar import label_match, parse, revises, same
 
 
 def test_parse_ids():
@@ -22,3 +22,11 @@ def test_transcripts():
     assert not same("click the red", "click the blue")
     assert not revises("click the", "Click the red button.")
     assert revises("click the bread", "click the red button")
+
+
+def test_label_match():
+    els = [{"label": "Delete Milk"}, {"label": "Country (options: India, Japan; selected: Choose)"}, {"label": ""}]
+    assert label_match(els, "Delete the milk.")
+    assert label_match(els, "Set the country to Japan")
+    assert not label_match(els, "Choose Japan")
+    assert not label_match([], "Scroll down the page.")

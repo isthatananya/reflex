@@ -17,9 +17,9 @@ def render(s: State, mode: str, width: int = 100) -> Panel:
     for k, v in (("status", status), ("partial", s.partial), ("final", s.final or ""), ("generation", f"{s.gen} (committed {s.committed})"),
                  ("frames", f"{s.captured} captured, {s.consumed} sent to model, newest is {age} old"),
                  ("elements", f"{len(s.table.elements)} on table v{s.table.version}"), ("model calls", str(s.calls)),
-                 ("end of turn", ms("eot")), ("first command", ms("infer")), ("voice to action", ms("voice_to_action"))):
+                 ("end of turn", ms("eot")), ("first command", ms("infer")), ("voice to action" if s.audio_end else "voice to action (est.)", ms("voice_to_action"))):
         t.add_row(Text(k, style="dim"), Text(v))
-    return Panel(Group(t, Text(""), *(Text(x) for x in s.log_lines)), title=f"Reflex [{mode}]", width=width)
+    return Panel(Group(t, Text(""), *(Text(x) for x in s.log_lines)), title=Text(f"Reflex, {mode} mode" if mode != "reflex" else "Reflex"), width=width)
 
 
 async def hud(s: State, mode: str, width: int = 100):

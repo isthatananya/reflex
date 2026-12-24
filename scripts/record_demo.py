@@ -3,12 +3,15 @@
 usage: record_demo.py record [scene ...]   then   record_demo.py compose
 Each scene is a real run. The ms on its cards come from that recorded run.
 """
+import ctypes
 import json
 import re
 import shutil
 import subprocess
 import sys
 import time
+
+from ctypes import wintypes  # noqa: F401  makes ctypes.wintypes available
 
 import numpy as np
 
@@ -23,7 +26,23 @@ SCENES = [
 ]
 
 
+u32 = ctypes.windll.user32
+u32.WindowFromPoint.argtypes, u32.WindowFromPoint.restype = [ctypes.wintypes.POINT], ctypes.c_void_p
+u32.GetAncestor.argtypes, u32.GetAncestor.restype = [ctypes.c_void_p, ctypes.c_uint], ctypes.c_void_p
+
+
+def intruder(allowed):
+    """Handle of any other window visible inside the captured area, sampled on a grid."""
+    for x in range(4, 1920, 80):
+        for y in (4, *range(40, H - 4, 60), H - 4):
+            h = u32.GetAncestor(u32.WindowFromPoint(ctypes.wintypes.POINT(x, y)), 2)
+            if h not in allowed:
+                return h or -1
+    return None
+
+
 def record(only):
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
     WORK.mkdir(exist_ok=True)
     for name, page, clip, mode, drift, *_ in SCENES:
         if only and name not in only:
@@ -33,6 +52,12 @@ def record(only):
         p = subprocess.Popen(["conhost.exe", sys.executable, "scripts/demo_scene.py", "--name", name, "--page", page, "--clip", clip, "--mode", mode,
                               "--drift-ms", str(drift), "--work", str(WORK)], cwd=ROOT)
         wait(name, "ready", 70)
+        allowed = set(json.loads((WORK / f"{name}.ready").read_text()))
+        time.sleep(0.5)
+        if intruder(allowed):
+            (WORK / f"{name}.go").touch()
+            (WORK / f"{name}.stop").touch()
+            sys.exit(f"{name}: another window is covering the capture area, nothing was recorded")
         log = open(WORK / f"{name}.log", "w")
         ff = subprocess.Popen(["ffmpeg", "-hide_banner", "-y", "-f", "gdigrab", "-framerate", "30", "-draw_mouse", "0", "-offset_x", "0", "-offset_y", "0",
                                "-video_size", f"1920x{H}", "-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "14", str(WORK / f"{name}.mkv")],
@@ -40,22 +65,30 @@ def record(only):
         time.sleep(1.5)
         (WORK / f"{name}.go").touch()
         try:
-            wait(name, "json", 60)
+            clean = wait(name, "json", 60, allowed)
         finally:
             ff.communicate(b"q", timeout=20)
             (WORK / f"{name}.stop").touch()
+            log.close()
             p.wait(20)
+        if not clean:
+            (WORK / f"{name}.mkv").unlink()
+            sys.exit(f"{name}: another window appeared, so the take was deleted")
         print(name, (WORK / f"{name}.json").read_text(), flush=True)
 
 
-def wait(name, ext, limit):
+def wait(name, ext, limit, allowed=None):
+    """False as soon as another window shows up in the captured area."""
     end = time.time() + limit
     while not (WORK / f"{name}.{ext}").exists():
         if (WORK / f"{name}.error").exists():
             sys.exit(f"{name} failed: " + (WORK / f"{name}.error").read_text())
         if time.time() > end:
             sys.exit(f"{name}: no {ext} after {limit} s")
-        time.sleep(0.05)
+        if allowed and intruder(allowed):
+            return False
+        time.sleep(0.15)
+    return True
 
 
 def ff(*args):

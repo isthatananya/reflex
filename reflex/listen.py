@@ -182,8 +182,8 @@ class Listener:
         s, text = self.s, self.text
         s.trace.log("end_of_turn", text=text)
         s.partial = s.final = text
-        if s.last_word_end:
-            s.ms = {"eot": (now() - s.last_word_end) * 1000}
+        if s.speech_end:
+            s.ms = {"eot": (now() - s.speech_end) * 1000}
         self._clear()
         s.wake.set()
 

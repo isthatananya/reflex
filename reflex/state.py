@@ -83,6 +83,7 @@ class State:
         self.partial = ""
         self.final: str | None = None
         self.last_word_end: float | None = None
+        self.audio_end: float | None = None  # true end of speech, known only when playing a clip
         self.previous = ""  # last completed instruction, context for follow-ups
         self.wake = asyncio.Event()
         # infer and execute
@@ -108,6 +109,11 @@ class State:
         self.pulse()
         self.wake.clear()
         self.idle.set()
+
+    @property
+    def speech_end(self) -> float | None:
+        """The recognizer's estimate runs late, so prefer the clip's real end when there is one."""
+        return self.audio_end or self.last_word_end
 
     def finish(self, why: str):
         self.trace.log("intent_done", why=why, actions=list(self.history))

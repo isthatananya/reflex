@@ -19,8 +19,8 @@ async def dispatch(s: State, b, cmd: Command, x=None, y=None, **extra):
         await b.scroll(cmd.args[0].lower(), cmd.args[1])
     s.trace.log("action_dispatched", t=t, op=cmd.op, raw=cmd.raw, gen=cmd.gen, x=x, y=y, target=hit.get("id"), hit=hit.get("hit"), **extra)
     s.history.append(cmd.raw)
-    if s.last_word_end and "voice_to_action" not in s.ms:
-        s.ms["voice_to_action"] = (t - s.last_word_end) * 1000
+    if s.speech_end and "voice_to_action" not in s.ms:
+        s.ms["voice_to_action"] = (t - s.speech_end) * 1000
     s.note(f"{cmd.raw}  at {x:.0f},{y:.0f}" if x is not None else cmd.raw)
     if x is not None and not s.cfg.headless:
         await b.js(f"__rx.ping({x},{y})")

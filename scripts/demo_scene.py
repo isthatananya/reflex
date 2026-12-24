@@ -35,7 +35,7 @@ def console():
     f = Font(ctypes.sizeof(Font), 0, wintypes._COORD(0, 18), 54, 400, "Consolas")
     k32.SetCurrentConsoleFontEx(wintypes.HANDLE(k32.GetStdHandle(-11)), False, ctypes.byref(f))
     k32.SetConsoleTitleW("Reflex HUD")
-    u32.SetWindowPos(k32.GetConsoleWindow(), TOPMOST, SPLIT, 0, W - SPLIT, H, 0x40)
+    u32.SetWindowPos(k32.GetConsoleWindow(), TOPMOST, SPLIT - 8, 0, W - SPLIT + 16, H + 10, 0x40)
 
 
 def raise_browser():
@@ -51,8 +51,8 @@ def raise_browser():
         return True
     u32.EnumWindows(visit, 0)
     for h, _ in found:
-        u32.SetWindowPos(h, TOPMOST, 0, 0, SPLIT, H, 0x40)
-    return [t for _, t in found]
+        u32.SetWindowPos(h, TOPMOST, -8, 0, SPLIT + 16, H + 10, 0x40)
+    return [h for h, _ in found]
 
 
 async def until(path):
@@ -72,7 +72,7 @@ async def main(a):
     src, model = ClipSource(cfg), Model(cfg)
     speech = src.speech_seconds(clip)
     srv, base = serve()
-    async with Browser(cfg, ["--window-position=0,0", f"--window-size={SPLIT},{H}", "--force-device-scale-factor=1"]) as b:
+    async with Browser(cfg, ["--window-position=0,0", f"--window-size={SPLIT + 16},{H + 10}", "--force-device-scale-factor=1"]) as b:
         obs, lis = Observer(s, b), Listener(s, src)
         await model.warm()
         if a.mode == "reflex":
@@ -81,7 +81,9 @@ async def main(a):
             await obs.attach()
         # Load the drift page with its load banner far in the future, then schedule the real one with the speech.
         await b.page.goto(f"{base}/{a.page}.html" + ("?delay=9999999" if a.drift_ms else ""))
-        titles = raise_browser()
+        await b.js("""window.L = []; for (const t of ['mousedown', 'mouseup', 'click', 'keydown'])
+            addEventListener(t, e => L.push([t, Date.now(), e.isTrusted, e.target.id, e.clientX, e.clientY]), true); 0""")
+        handles = raise_browser()
         if a.mode == "reflex":
             inf = Infer(s, model)
             loops = [obs.run(), inf.run(), Executor(s, b, inf).run()]
@@ -90,11 +92,16 @@ async def main(a):
         tasks = [asyncio.create_task(x) for x in (*loops, lis.run(), hud(s, a.mode, 66))]
         await asyncio.wait_for(lis.connected.wait(), 40)
         await asyncio.sleep(1)
-        (work / f"{a.name}.ready").touch()
+        s.log_lines = []
+        handles = raise_browser() or handles
+        console()
+        (work / f"{a.name}.ready.tmp").write_text(json.dumps([*handles, k32.GetConsoleWindow()]))
+        (work / f"{a.name}.ready.tmp").rename(work / f"{a.name}.ready")
         await until(work / f"{a.name}.go")
         await asyncio.sleep(3)
         t0 = await src.play(clip)
         end = t0 + speech
+        s.audio_end = end
         if a.drift_ms:
             await b.js(f"setTimeout(banner, {round((end - now()) * 1000 + a.drift_ms)})")
         while now() < end + 20 and not any(e["ev"] == "intent_done" for e in s.trace.events):
@@ -103,7 +110,7 @@ async def main(a):
         acts = [e for e in s.trace.events if e["ev"] == "action_dispatched"]
         ok = task.ok if task else "!!S.submitted && !S.cleared"
         (work / f"{a.name}.json").write_text(json.dumps({
-            "clip_start": t0, "audio_end": end, "windows": titles, "transcript": s.final, "ok": bool(await b.js(ok)), "page": await b.js("S"),
+            "clip_start": t0, "audio_end": end, "events": await b.js("L"), "transcript": s.final, "ok": bool(await b.js(ok)), "page": await b.js("S"),
             "actions": [{"raw": e["raw"], "t": e["t"], "ms": round((e["t"] - end) * 1000), "hit": e["hit"]} for e in acts]}, indent=1))
         await until(work / f"{a.name}.stop")
         for t in tasks:

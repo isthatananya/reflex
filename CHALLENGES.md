@@ -44,6 +44,11 @@ Running log: what broke, what we tried, what fixed it.
 - All 8 baseline failures were clicks on a point where the target used to be. Three came from the agent's own first click: deleting a row moved the button it wanted next.
 - Fix in Reflex: commands name an element id, and the element is looked up in the live page right before the click. 0 misclicks in 48 clicks. With coordinates instead of ids, Reflex failed the same way in 7 of 36 trials.
 
+## Is the screenshot worth its cost?
+- The image costs about 210 uncached prompt tokens per call, because only the static system prompt was hitting the cache.
+- Interleaved test, 36 trials each: no image was 122 ms faster at the median (95% CI 23 to 207), and sending it only when no element label was spoken was 90 ms faster (95% CI 14 to 158). All passed 36 of 36.
+- The default still sends the image. The test pages label every control in text, so they cannot show what is lost without it.
+
 ## Still open
 - The median is 1.3 s, not under 1 s. The model call (about 800 ms, of which about 150 ms is network) and end-of-turn detection (about 470 ms) are both hard floors with this setup. A model hosted closer or a faster recognizer would help most.
 - Not measured with a real voice.

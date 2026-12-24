@@ -10,6 +10,8 @@ Reflex against a sequential screenshot, model, act loop on the same model (DeepS
 - **Element ids explain the reliability gap.** Reflex with coordinates failed 7 of 36 trials, on three of the same tasks, and with ids it failed none.
 - **Speculation is not proven to help the median.** Without it, the median was 30 ms slower (95% CI -16 to 78). It roughly doubles model calls. With ids, all 9 sub-second trials in that run had speculation on.
 
+- **Dropping the screenshot was faster and cost no accuracy on these pages.** Median 122 ms faster without it (95% CI 23 to 207) and 90 ms faster with the hybrid (95% CI 14 to 158). All three variants passed 36 of 36. These pages label everything in text, so this does not carry over to sites that do not.
+
 ![Latency distribution](docs/latency_cdf.png)
 
 ![Stage medians](docs/stages.png)
@@ -21,6 +23,14 @@ About 470 ms goes to detecting that speech has ended and about 800 ms to the mod
 Speculation was meant to hide the model call inside the speech. It rarely can, because a command only commits when its transcript equals the final one, and the recognizer delivers the last word about 450 ms after it was spoken. On short commands the useful call therefore starts at about the same moment the turn ends.
 
 Much of the gap to the baseline comes from streaming over a warm connection with a small image. The baseline opens a new client per call and sends a full resolution PNG, as a simple sequential loop would. Its median model call was 1262 ms against 830 ms.
+
+## Image and prompt cache
+
+The screenshot adds about 210 prompt tokens per call and none of them were cached at the median: hits stayed at 960 tokens with or without it, which is most of the static system prompt. Uncached tokens per call fell from 408 to 205 without the image. The median model call went from 757 to 688 ms.
+
+The hybrid sent a screenshot on 11 of 85 calls: all 3 for "scroll down the page", and 8 for "type Alice, no, type Maria in the name field", all of them speculative calls made before the word "name" had been heard.
+
+The gain shows at the median, not in the tail. p90 was 1718 ms with the image and 1723 ms without it. The main results above use the default, which always sends the image.
 
 ## Results
 
@@ -95,6 +105,44 @@ Reflex, no speculation minus Reflex, median difference: 30 ms (95% CI -16 to 78,
 
 Reflex, coordinates minus Reflex, median difference: -12 ms (95% CI -132 to 51, 36 pairs).
 
+### Image ablations
+
+A third run with all three variants interleaved, so compare within this section only. The hybrid sends the screenshot only when no visible element's label was spoken.
+
+| Mode | n | p50 | p90 | p99 | Under 1 s | Model call p50 |
+|---|---|---|---|---|---|---|
+| Reflex | 36 | 1228 | 1718 | 1977 | 5/36 | 757 |
+| Reflex, no image | 36 | 1106 | 1723 | 2056 | 10/36 | 688 |
+| Reflex, hybrid image | 36 | 1138 | 1359 | 1722 | 10/36 | 667 |
+
+| Mode | Success | Misclicks | Stale drops | Calls per task | Wasted calls per task | Prompt tokens per task | Calls with an image |
+|---|---|---|---|---|---|---|---|
+| Reflex | 36/36 | 0/48 (0.0%) | 0 | 2.33 | 1.22 | 2815 | 84/84 |
+| Reflex, no image | 36/36 | 0/48 (0.0%) | 0 | 2.31 | 1.19 | 2499 | 0/83 |
+| Reflex, hybrid image | 36/36 | 0/48 (0.0%) | 0 | 2.36 | 1.28 | 2682 | 11/85 |
+
+Median by task type (ms):
+
+| Mode | simple | correction | multi | drift |
+|---|---|---|---|---|
+| Reflex | 1249 | 1156 | 1203 | 1245 |
+| Reflex, no image | 1112 | 950 | 1134 | 1077 |
+| Reflex, hybrid image | 1174 | 1081 | 1129 | 1141 |
+
+Reflex, no image minus Reflex, median difference: -122 ms (95% CI -207 to -23, 36 pairs).
+
+Reflex, hybrid image minus Reflex, median difference: -90 ms (95% CI -158 to -14, 36 pairs).
+
+### Prompt cache
+
+As reported by the provider, for calls that ran to completion in the image run.
+
+| Mode | Calls | Prompt tokens p50 | Cache hit tokens p50 | Share of prompt cached | Uncached tokens p50 | Calls with no hit |
+|---|---|---|---|---|---|---|
+| Reflex | 71 | 1434 | 960 | 70% | 408 | 1 |
+| Reflex, no image | 74 | 1225 | 960 | 81% | 205 | 2 |
+| Reflex, hybrid image | 78 | 1230 | 960 | 79% | 246 | 2 |
+
 Clicks where the element table had changed between the model's view and the dispatch: 5 of 48 (Reflex, main run).
 
 ### Every failed trial
@@ -130,6 +178,7 @@ Clicks where the element table had changed between the model's view and the disp
 ## Limits
 
 - 36 trials per mode is small. p99 is close to the single worst trial.
+- Every control on the test pages has a text label, which favors the no-image and hybrid modes. Icon-only buttons, canvas content and instructions about appearance were not tested. The hybrid also skips the image when a label matches by accident.
 - Voices are synthetic and the audio is clean. A real voice in a real room was not measured.
 - The pages are our own and simple. A live strip on each page keeps the screencast busy, since a static page sends almost no frames.
 - On drift tasks the banner time is random, uniform over about 0 to 2 s after speech ends, and the same for both modes. All six draws fell between about 0.5 and 1.4 s, which is when the baseline is waiting on the model. Its 1 of 6 there is probably worse than typical.

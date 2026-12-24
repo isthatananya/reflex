@@ -13,7 +13,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 COLOR = {"reflex": "#257de0", "baseline": "#f47230"}
 STAGE = ["#257de0", "#f47230", "#00b894"]
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
-NAMES = {"reflex": "Reflex", "baseline": "Baseline", "reflex-nospec": "Reflex, no speculation", "reflex-coords": "Reflex, coordinates"}
+NAMES = {"reflex": "Reflex", "baseline": "Baseline", "reflex-nospec": "Reflex, no speculation", "reflex-coords": "Reflex, coordinates",
+         "reflex-noimage": "Reflex, no image", "reflex-hybrid": "Reflex, hybrid image"}
 
 
 def load(name):
@@ -64,6 +65,18 @@ def quality(rows, label):
     calls = sum(r["calls"] for r in rows)
     return [label, f"{sum(r['ok'] for r in rows)}/{n}", f"{mis}/{clicks}" + (f" ({100 * mis / clicks:.1f}%)" if clicks else ""), sum(r["stale_drops"] for r in rows),
             f"{calls / n:.2f}", f"{sum(r['wasted_calls'] for r in rows) / n:.2f}", f"{sum(r['prompt_tokens'] for r in rows) / n:.0f}"]
+
+
+def model_ms(rows):
+    """Request start to first complete command, for the call that produced the first action."""
+    return np.array([r["first"]["first_command_ms"] - r["first"]["infer_start_ms"] for r in rows if r.get("first")])
+
+
+def cache(rows, label):
+    calls = [c for r in rows for c in r["per_call"] if c[0]]
+    prompt, hit = sum(c[0] for c in calls), sum(c[1] or 0 for c in calls)
+    return [label, len(calls), f"{np.median([c[0] for c in calls]):.0f}", f"{np.median([c[1] or 0 for c in calls]):.0f}", f"{100 * hit / prompt:.0f}%",
+            f"{np.median([c[0] - (c[1] or 0) for c in calls]):.0f}", sum(not c[1] for c in calls)]
 
 
 def latency(rows, label):
@@ -156,7 +169,20 @@ def main():
         for n_, r in abl[1:]:
             d2, lo2, hi2, k2 = paired_ci(abl[0][1], r)
             P.append(f"{n_} minus Reflex, median difference: {d2:.0f} ms (95% CI {lo2:.0f} to {hi2:.0f}, {k2} pairs).")
-    bad = [(r["mode"], r) for s in (rx, bl, *(r for _, r in abl)) for r in s if not r["ok"]]
+    im = load("image")
+    img = [(NAMES[m], [r for r in im if r["mode"] == m]) for m in ("reflex", "reflex-noimage", "reflex-hybrid")] if im else []
+    if img:
+        P.append("### Image ablations\n\nA third run with all three variants interleaved, so compare within this section only. The hybrid sends the screenshot only when no visible element's label was spoken.\n\n"
+                 + table(["Mode", "n", "p50", "p90", "p99", "Under 1 s", "Model call p50"], [latency(r, n_) + [pct(model_ms(r), 50)] for n_, r in img]) + "\n\n"
+                 + table(["Mode", "Success", "Misclicks", "Stale drops", "Calls per task", "Wasted calls per task", "Prompt tokens per task", "Calls with an image"],
+                         [quality(r, n_) + [f"{sum(x['images_sent'] for x in r)}/{sum(x['calls'] for x in r)}"] for n_, r in img])
+                 + "\n\nMedian by task type (ms):\n\n" + table(["Mode", *kinds], [[n_, *(pct(vals([x for x in r if x["kind"] == k]), 50) for k in kinds)] for n_, r in img]))
+        for n_, r in img[1:]:
+            d3, lo3, hi3, k3 = paired_ci(img[0][1], r)
+            P.append(f"{n_} minus Reflex, median difference: {d3:.0f} ms (95% CI {lo3:.0f} to {hi3:.0f}, {k3} pairs).")
+        P.append("### Prompt cache\n\nAs reported by the provider, for calls that ran to completion in the image run.\n\n"
+                 + table(["Mode", "Calls", "Prompt tokens p50", "Cache hit tokens p50", "Share of prompt cached", "Uncached tokens p50", "Calls with no hit"], [cache(r, n_) for n_, r in img]))
+    bad = [(r["mode"], r) for s in (rx, bl, *(r for _, r in abl), *(r for _, r in img)) for r in s if not r["ok"]]
     moved = [sum(r["moved_targets"] for r in s) for s in (rx,)]
     P.append(f"Clicks where the element table had changed between the model's view and the dispatch: {moved[0]} of {sum(r['clicks'] for r in rx)} (Reflex, main run).")
     if bad:

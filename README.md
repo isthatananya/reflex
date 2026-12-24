@@ -36,6 +36,7 @@ The terminal shows the partial transcript, generation id, frame counts and per-s
 ```
 uv run python -m reflex.bench --mode both --reps 3 --out results/main.jsonl
 uv run python -m reflex.bench --mode ablation --reps 3 --out results/ablation.jsonl
+uv run python -m reflex.bench --mode image --reps 3 --out results/image.jsonl
 uv run python -m reflex.bench --idle 60 --out results/idle.jsonl
 uv run python -m reflex.report
 ```

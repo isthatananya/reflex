@@ -70,7 +70,7 @@
     ping(x, y) {
       const d = document.createElement('div'); d.dataset.rxOverlay = 1;
       d.style.cssText = `position:fixed;left:${x - 14}px;top:${y - 14}px;width:28px;height:28px;border:3px solid #e8590c;border-radius:50%;pointer-events:none;z-index:2147483647`;
-      document.documentElement.append(d); setTimeout(() => d.remove(), 600);
+      document.documentElement.append(d); setTimeout(() => d.remove(), 1500);
     },
   };
   const start = () => {

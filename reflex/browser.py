@@ -35,12 +35,12 @@ def serve(port: int = 0) -> tuple[http.server.ThreadingHTTPServer, str]:
 
 
 class Browser:
-    def __init__(self, cfg):
-        self.cfg = cfg
+    def __init__(self, cfg, args=()):
+        self.cfg, self.args = cfg, list(args)
 
     async def __aenter__(self):
         self.pw = await async_playwright().start()
-        self.chromium = await self.pw.chromium.launch(headless=self.cfg.headless)
+        self.chromium = await self.pw.chromium.launch(headless=self.cfg.headless, args=self.args)
         self.page = await self.chromium.new_page(viewport={"width": self.cfg.width, "height": self.cfg.height})
         self.cdp = await self.page.context.new_cdp_session(self.page)
         await self.cdp.send("Page.enable")

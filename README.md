@@ -2,6 +2,17 @@
 
 A voice-driven browser agent that watches the page, listens and acts at the same time. Four loops run concurrently (observe, listen, infer, execute) instead of the usual screenshot, model, act sequence.
 
+Measured on 12 voice tasks x 3 repetitions, same model in both modes:
+
+| | Reflex | Sequential baseline |
+|---|---|---|
+| End of speech to first action, median | 1119 ms | 1659 ms |
+| Under 1 second | 8/36 | 0/36 |
+| Tasks passed | 36/36 | 27/36 |
+| Clicks on the wrong element | 0/48 | 9/48 |
+
+The one second target is not met at the median. Voices are synthetic and the pages are our own; see the limits in BENCHMARKS.md.
+
 - Design: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Measurements against a sequential baseline on the same model: [BENCHMARKS.md](BENCHMARKS.md)
 - What broke and how it was fixed: [CHALLENGES.md](CHALLENGES.md)

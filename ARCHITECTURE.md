@@ -40,13 +40,13 @@ All four are asyncio tasks in one process and share one `State` object. Only JPE
 
 ## The four hard parts
 
-**1. 30 FPS screen, slow model.** The one-slot box is the back pressure. Nothing queues, so a slow model costs skipped frames and never adds delay. When a request starts, it takes the newest encoded frame.
+**1. 30 FPS screen, slow model.** The one-slot box is the back pressure. Nothing queues, so a slow model costs skipped frames and never adds delay. When a request starts, it takes the newest encoded frame and the newest element table.
 
 **2. The page changes while the model is thinking.** Commands name an element, not a place. Right before dispatch the executor finds that element in the live DOM. If it moved, the click goes to where it is now. If it is gone, hidden or covered, the command is dropped, logged as `stale_drop`, and a new inference runs on the current page. Every command in a batch gets the same check. A small gap remains between the check and the click, a few milliseconds of local CDP traffic.
 
 **3. The user changes the instruction mid-sentence.** Speculative output never acts on its own. At end of turn, its transcript must equal the final one, ignoring case and punctuation. If not, the batch is dropped and inference reruns on the final text. Each new generation makes older ones stale. New speech after the turn has ended replaces whatever is still running.
 
-**4. Staying aware without spending credits.** Frames, the element table and the change signal are local and free. With no active instruction there are no model calls. The recognizer socket stays open and does bill for connected time.
+**4. Staying aware without spending credits.** Frames, the element table and the change signal are local and free. With no active instruction there are no model calls. During one, the screenshot is attached only when no visible element's label was spoken, because a spoken label usually makes the element table enough. The recognizer socket stays open and does bill for connected time.
 
 ## Baseline
 

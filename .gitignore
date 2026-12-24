@@ -8,5 +8,6 @@ __pycache__/
 .pytest_cache/
 traces/
 recordings/
+demo_work/
 probe_shots/
 *.log

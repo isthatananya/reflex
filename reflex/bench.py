@@ -30,6 +30,7 @@ class Bench:
 
     async def trial(self, task, mode, rep, label):
         s, b, cfg = self.s, self.b, self.cfg
+        cfg.speculation, cfg.coords = "nospec" not in label, "coords" in label
         clip = ROOT / f"clips/{task.name}.wav"
         speech = self.src.speech_seconds(clip)
         s.reset(Trace(cfg.trace_dir / self.run_id / f"{label}-{task.name}-{rep}.jsonl", task=task.name, mode=label, rep=rep), task.expect)
@@ -115,8 +116,9 @@ class Bench:
                         for i, task in enumerate(TASKS):
                             if only and task.name not in only:
                                 continue
-                            # Alternate which mode goes first so drift in network speed hits both equally.
-                            for mode, label in (modes if (rep + i) % 2 == 0 else modes[::-1]):
+                            # Rotate which mode goes first so drift in network speed hits both equally.
+                            k = (rep + i) % len(modes)
+                            for mode, label in modes[k:] + modes[:k]:
                                 r = await self.trial(task, mode, rep, label)
                                 f.write(json.dumps(r) + "\n")
                                 f.flush()
@@ -154,7 +156,7 @@ class Bench:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(prog="reflex.bench")
-    p.add_argument("--mode", default="both", choices=["both", "reflex", "baseline"])
+    p.add_argument("--mode", default="both", choices=["both", "reflex", "baseline", "ablation"], help="ablation interleaves Reflex with both ablations")
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--tasks", nargs="*")
     p.add_argument("--no-speculation", action="store_true")
@@ -162,7 +164,7 @@ if __name__ == "__main__":
     p.add_argument("--idle", type=int, nargs="?", const=60, help="idle test for N seconds")
     p.add_argument("--out", help="results file, default results/<run id>.jsonl")
     a = p.parse_args()
-    cfg = Config(headless=True, speculation=not a.no_speculation, coords=a.coords)
+    cfg = Config(headless=True)
     label = "reflex" + ("-nospec" if a.no_speculation else "") + ("-coords" if a.coords else "")
     run_id = time.strftime("%m%d-%H%M%S")
     out = a.out or ROOT / f"results/{run_id}.jsonl"
@@ -170,6 +172,7 @@ if __name__ == "__main__":
     if a.idle:
         asyncio.run(bench.idle(a.idle, out))
     else:
-        modes = {"both": [("reflex", label), ("baseline", "baseline")], "reflex": [("reflex", label)], "baseline": [("baseline", "baseline")]}[a.mode]
+        modes = {"both": [("reflex", label), ("baseline", "baseline")], "reflex": [("reflex", label)], "baseline": [("baseline", "baseline")],
+                 "ablation": [("reflex", "reflex"), ("reflex", "reflex-nospec"), ("reflex", "reflex-coords")]}[a.mode]
         asyncio.run(bench.run(modes, a.reps, out, a.tasks))
     print("wrote", out)

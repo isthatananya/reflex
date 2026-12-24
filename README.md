@@ -11,7 +11,7 @@ A voice-driven browser agent that watches the page, listens and acts at the same
 Needs [uv](https://docs.astral.sh/uv/), a microphone, and keys for Fireworks (model) and AssemblyAI (speech).
 
 ```
-git clone <repo url> reflex && cd reflex
+git clone https://github.com/isthatananya/reflex reflex && cd reflex
 uv sync
 uv run playwright install chromium
 cp .env.example .env        # then fill in FIREWORKS_API_KEY and ASSEMBLYAI_API_KEY

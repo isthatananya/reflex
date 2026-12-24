@@ -1,4 +1,4 @@
-"""One OpenAI-style chat interface over three providers."""
+"""One OpenAI-style chat interface over two providers."""
 import json
 import os
 from collections.abc import AsyncIterator
@@ -11,7 +11,6 @@ from .config import ROOT
 load_dotenv(ROOT / ".env")
 PROVIDERS = {
     "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
-    "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
     "fireworks": ("https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY"),
 }
 
@@ -33,10 +32,7 @@ class Model:
 
     def body(self, messages, stream: bool) -> dict:
         c = self.cfg
-        limit = "max_completion_tokens" if c.provider == "openai" else "max_tokens"
-        b = {"model": c.model, "messages": messages, limit: c.max_tokens, "stream": stream}
-        if c.provider != "openai":
-            b["temperature"] = 0
+        b = {"model": c.model, "messages": messages, "max_tokens": c.max_tokens, "temperature": 0, "stream": stream}
         if c.reasoning_effort:
             if c.provider == "openrouter":
                 b["reasoning"] = {"effort": c.reasoning_effort}

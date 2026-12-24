@@ -26,9 +26,19 @@ class Observer:
         self._thumb = None
 
     async def start(self):
-        c = self.s.cfg
+        await self.attach()
+        await self.start_cast()
+
+    async def attach(self):
         self.b.cdp.on("Page.screencastFrame", self._frame)
         self.b.cdp.on("Runtime.bindingCalled", self._table)
+
+    async def stop_cast(self):
+        await self.b.cdp.send("Page.stopScreencast")
+
+    async def start_cast(self):
+        c = self.s.cfg
+        self.s.box = self.s.ready = None
         await self.b.cdp.send("Page.startScreencast", {
             "format": "jpeg", "quality": 80, "maxWidth": c.width, "maxHeight": c.height, "everyNthFrame": 2})  # 60 Hz compositor, 30 fps stream
 

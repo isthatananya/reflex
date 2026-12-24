@@ -13,7 +13,7 @@ reflex/
   listen.py      loop 2: mic or clip -> AssemblyAI streaming
   prompt.py      static system prompts, message layout
   grammar.py     command parser, transcript comparison
-  providers.py   openrouter / openai / fireworks behind one interface
+  providers.py   openrouter / fireworks behind one interface
   infer.py       loop 3: speculation, cancellation, generation ids
   execute.py     loop 4: commit gate, stale check, dispatch
   baseline.py    sequential screenshot -> model -> act on the same model
@@ -39,6 +39,6 @@ tests/           offline tests for grammar, gate, stale check
 | Buffer | 1 to 5 PM | demo video, live mic check, submission |
 
 ## Scope decisions
-- Time box beats the longer spec: 2 models x 5 calls, 12 tasks x 3 reps x 2 modes, ablations --no-speculation and --coords only.
-- Only Fireworks and AssemblyAI keys are available, so both probe candidates are on Fireworks. The other adapters exist but are untested.
+- Time box beats the longer spec: 5 calls per model, 12 tasks x 3 reps x 2 modes, ablations --no-speculation and --coords only.
+- No OpenAI adapter. Probe candidates: Gemini Flash-Lite and Flash on OpenRouter, Qwen on Fireworks serverless.
 - The drift banner on benchmark trials fires at a seeded random time 0 to 2 s after speech ends, identical for both modes in a pair.

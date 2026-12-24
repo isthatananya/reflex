@@ -64,30 +64,39 @@ class ClipSource:
 
 
 class Vad:
-    """Local silence detector. Asks the recognizer to end the turn sooner than its own timer would."""
+    """Local silence detector. Runs on the audio itself, so it costs no network round trip."""
 
     # A pause after one of these is hesitation or a correction, not the end of the instruction.
     OPEN = {"no", "wait", "actually", "sorry", "and", "then", "the", "a", "an", "to", "in", "or", "as", "with", "i", "mean"}
 
     def __init__(self, cfg):
-        self.cfg, self.floor, self.voiced, self.silent = cfg, 100.0, 0, 0
+        self.cfg, self.floor, self.loud, self.silent = cfg, 100.0, 0, 0
+        self.speaking = self.flushed = False
 
-    def ended(self, data: bytes, partial: str) -> bool:
+    def feed(self, data: bytes, text: str) -> str | None:
+        """Returns "voice" when speech starts, "flush" after a short pause, "end" after a long one."""
+        c = self.cfg
         a = np.frombuffer(data, dtype=np.int16).astype(np.float32)
         rms = float(np.sqrt((a * a).mean()))
-        loud = rms > max(200.0, 3 * self.floor)
-        if not loud:
-            self.floor = 0.95 * self.floor + 0.05 * max(rms, 20.0)
-        if loud:
-            self.voiced, self.silent = self.voiced + 1, 0
-            return False
-        self.silent += 1
-        w = words(partial)
-        need = self.cfg.endpoint_ms if not (w and w[-1] in self.OPEN) else self.cfg.endpoint_ms * 3
-        if self.cfg.endpoint_ms and self.voiced * self.cfg.chunk_ms >= 200 and self.silent * self.cfg.chunk_ms >= need:
-            self.voiced = 0
-            return True
-        return False
+        if rms > max(200.0, 3 * self.floor):
+            self.loud, self.silent, self.flushed = self.loud + 1, 0, False
+            if self.loud == 2:  # 100 ms of sound, not a click
+                self.speaking = True
+                return "voice"
+            return None
+        self.floor = 0.95 * self.floor + 0.05 * max(rms, 20.0)
+        self.loud, self.silent = 0, self.silent + 1
+        if not self.speaking:
+            return None
+        quiet = self.silent * c.chunk_ms
+        if quiet >= c.flush_ms and not self.flushed:
+            self.flushed = True
+            return "flush"
+        w = words(text)
+        if quiet >= c.endpoint_ms * (2 if w and w[-1] in self.OPEN else 1):
+            self.speaking = False
+            return "end"
+        return None
 
 
 class Listener:
@@ -95,6 +104,15 @@ class Listener:
         self.s, self.src = state, source
         self.ends: list[float] = []  # wall time at which chunk i ended
         self.connected = asyncio.Event()
+        self._clear()
+
+    def _clear(self):
+        self.segs, self.live = [], ""  # finished recognizer segments and the one still changing
+        self.quiet, self.pending = False, 0.0
+
+    @property
+    def text(self) -> str:
+        return " ".join([*self.segs, self.live]).strip()
 
     def wall(self, ms: float) -> float:
         """Map a position in the audio stream to wall time."""
@@ -119,7 +137,7 @@ class Listener:
         q = urlencode({"speech_model": c.stt_model, "mode": c.stt_mode, "sample_rate": RATE, "encoding": "pcm_s16le",
                        "min_turn_silence": c.min_turn_silence_ms, "max_turn_silence": c.max_turn_silence_ms, "language_codes": '["en"]'})
         self.ends = []
-        async with websockets.connect(f"{c.stt_url}?{q}", additional_headers={"Authorization": key}) as ws:
+        async with websockets.connect(f"{c.stt_url}?{q}", additional_headers={"Authorization": key}, open_timeout=4) as ws:
             pump = asyncio.create_task(self._pump(ws))
             try:
                 async for raw in ws:
@@ -135,12 +153,33 @@ class Listener:
 
     async def _pump(self, ws):
         vad = Vad(self.s.cfg)
+        self._clear()
         async for end, data in self.src.chunks():
             self.ends.append(end)
             await ws.send(data)
-            if vad.ended(data, self.s.partial if self.s.final is None else ""):
-                self.s.trace.log("local_endpoint")
+            ev = vad.feed(data, self.text)
+            if ev == "voice":
+                self.quiet = False
+            elif ev == "flush":
+                # Get the text now; whether the turn is over is decided by the longer local timer.
+                self.pending = now()
                 await ws.send('{"type":"ForceEndpoint"}')
+            elif ev == "end":
+                self.quiet = True
+                self.s.trace.log("local_endpoint")
+            self._maybe_end()
+
+    def _maybe_end(self):
+        """The turn ends when the speaker has been quiet long enough and all requested text is in."""
+        if not self.quiet or not self.segs or self.live or (self.pending and now() - self.pending < 1.0):
+            return
+        s, text = self.s, self.text
+        s.trace.log("end_of_turn", text=text)
+        s.partial = s.final = text
+        if s.last_word_end:
+            s.ms = {"eot": (now() - s.last_word_end) * 1000}
+        self._clear()
+        s.wake.set()
 
     def _message(self, m):
         s = self.s
@@ -150,22 +189,24 @@ class Listener:
         elif m["type"] == "Error" or "error" in m:
             s.trace.log("stt_error", message=str(m)[:300])
             s.note(f"STT error: {m}")
-        elif m["type"] == "Turn" and words(m["transcript"]):
-            if m["turn_order"] != s.turn:
-                s.turn, s.final, s.partial = m["turn_order"], None, ""
-                s.trace.log("turn_start", turn=s.turn)
-            if s.final is not None:
-                return
-            text = m["transcript"]
+        elif m["type"] == "Turn":
             if m["end_of_turn"]:
+                self.pending = 0.0
+            if not words(m["transcript"]):
+                return
+            if s.final is not None or not self.text:
+                s.turn, s.final, s.partial = s.turn + 1, None, ""
+                s.trace.log("turn_start", turn=s.turn)
+            if m["end_of_turn"]:
+                self.segs.append(m["transcript"])
+                self.live = ""
                 s.last_word_end = self.wall(m["words"][-1]["end"])
                 s.trace.log("last_word_end", t=s.last_word_end)
-                s.trace.log("end_of_turn", text=text, words=[[w["text"], w["start"], w["end"]] for w in m["words"]])
-                s.partial = s.final = text
-                s.ms = {"eot": (now() - s.last_word_end) * 1000}
-            elif text == s.partial:
-                return
+                s.trace.log("segment", text=m["transcript"], words=[[w["text"], w["start"], w["end"]] for w in m["words"]])
             else:
-                s.partial = text
-                s.trace.log("partial", text=text)
-            s.wake.set()
+                self.live = m["transcript"]
+            if self.text != s.partial:
+                s.partial = self.text
+                s.trace.log("partial", text=s.partial)
+                s.wake.set()
+            self._maybe_end()

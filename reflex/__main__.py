@@ -37,7 +37,7 @@ async def main(a):
             tasks = [asyncio.create_task(x) for x in loops]
             try:
                 if a.clip:
-                    await asyncio.wait_for(listener.connected.wait(), 15)
+                    await asyncio.wait_for(listener.connected.wait(), 30)
                     t0 = await src.play(a.clip)
                     await asyncio.sleep(src.speech_seconds(a.clip) + 1.5)
                     await asyncio.wait_for(s.idle.wait(), 30)

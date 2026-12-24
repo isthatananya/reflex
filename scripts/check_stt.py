@@ -12,7 +12,7 @@ async def main():
     l = Listener(s, src)
     t = asyncio.create_task(l.run())
     try:
-        await asyncio.wait_for(l.connected.wait(), 10)
+        await asyncio.wait_for(l.connected.wait(), 30)
     except TimeoutError:
         sys.exit(f"no STT session: {s.trace.events}")
     print("config", s.trace.events[0].get("config"))

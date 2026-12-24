@@ -4,6 +4,7 @@ usage: python scripts/probe_models.py [provider:model ...]
 """
 import asyncio
 import base64
+import os
 import statistics as st
 import sys
 
@@ -15,11 +16,11 @@ from reflex.config import Config
 from reflex.grammar import parse
 from reflex.observe import Observer
 from reflex.prompt import messages
-from reflex.providers import Model, ModelError
+from reflex.providers import PROVIDERS, Model, ModelError
 from reflex.state import State, now
 
-CANDIDATES = ["fireworks:accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
-              "fireworks:accounts/fireworks/routers/glm-5p3-flash-ultrafast"]
+CANDIDATES = ["openrouter:google/gemini-3.5-flash-lite", "openrouter:google/gemini-3.8-flash",
+              "fireworks:accounts/fireworks/models/qwen4-max"]
 # page, instruction, expected first op, expected element id attribute (or argument), typed text
 CASES = [("form", "click the submit button", "CLICK", "#submit", None),
          ("list", "click the red, no, the blue button", "CLICK", "#blue", None),
@@ -97,8 +98,12 @@ async def probe(spec, data):
 
 
 async def main():
+    specs = []
+    for c in sys.argv[1:] or CANDIDATES:
+        env = PROVIDERS[c.split(":")[0]][1]
+        specs.append(c) if os.environ.get(env) else print(f"skipped {c}: {env} is not set")
     data = await shots()
-    res = await asyncio.gather(*(probe(c, data) for c in sys.argv[1:] or CANDIDATES))
+    res = await asyncio.gather(*(probe(c, data) for c in specs))
     t = RichTable("model", "mode", "TTFT p50", "first cmd p50", "first cmd max", "correct", "prompt tok", "cached tok")
     f = lambda v, g=st.median: f"{g(v):.0f} ms" if v else "-"
     for rows in res:

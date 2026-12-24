@@ -126,7 +126,7 @@ def compose():
     grey, blue, red = "0x666666", "0x1f5fd0", "0xb3261e"
     parts = ["title.mp4"]
     card("title.mp4", 7, [("Reflex", 96, True, "0x191919", 24), ("A voice-driven browser agent that watches, listens and acts at the same time", 38, False, "0x191919", 60),
-                          ("Voice is synthetic TTS for reproducibility", 38, True, blue, 20), ("Every run shown is live. Times are measured from the end of speech.", 30, False, grey, 0)])
+                          ("Voice is synthetic TTS for reproducibility", 38, True, blue, 20), ("Each scene is one real run. Times are measured from the end of speech.", 30, False, grey, 0)])
     for i, (name, _, clip, mode, _, head, said, why) in enumerate(SCENES, 1):
         r = json.loads((WORK / f"{name}.json").read_text())
         start = float(re.search(r"start: ([\d.]+)", (WORK / f"{name}.log").read_text())[1])
@@ -140,6 +140,8 @@ def compose():
         done = f":enable='gte(t,{at:.3f})'"
         vf = ",".join([f"pad=1920:1080:0:0:0xf6f7f9", text(f"{i}. {head}", 40, H + 34, 40, bold=True), text(f"Heard: {r['transcript']}", 40, H + 98, 32, blue, extra=f":enable='gte(t,{r['audio_end'] - start + 0.5:.3f})'"),
                        text(verdict, 40, H + 152, 36, red if miss else "0x191919", True, done), text("Voice is synthetic TTS for reproducibility", "w-text_w-40", H + 210, 22, grey)])
+        if name == "s3":
+            vf += "," + text("The click also moves the page, so the ring stays where Approve was when it was clicked.", 40, H + 208, 26, grey, extra=done)
         ff("-i", f"{name}.mkv", "-i", ROOT / f"clips/{clip}.wav", "-filter_complex",
            f"[0:v]setpts=PTS-STARTPTS,{vf}[v];[1:a]aresample=48000,adelay={round(clip_at * 1000)}:all=1,apad[a]", "-map", "[v]", "-map", "[a]", *ENC, "-shortest", f"{name}_run.mp4")
         parts += [f"{name}_card.mp4", f"{name}_run.mp4"]

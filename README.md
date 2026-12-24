@@ -13,6 +13,7 @@ Measured on 12 voice tasks x 3 repetitions, same model in both modes:
 
 The one second target is not met at the median. Voices are synthetic and the pages are our own; see the limits in BENCHMARKS.md.
 
+- Demo video (2 minutes, synthetic voice): [docs/demo.mp4](docs/demo.mp4)
 - Design: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Measurements against a sequential baseline on the same model: [BENCHMARKS.md](BENCHMARKS.md)
 - What broke and how it was fixed: [CHALLENGES.md](CHALLENGES.md)

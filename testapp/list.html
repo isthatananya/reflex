@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shopping list</title>
+<link rel="stylesheet" href="common.css"><script src="common.js"></script></head>
+<body><header><b>Shopping list</b><canvas id="live" width="120" height="20"></canvas></header>
+<main><div id="items"></div>
+<p><button id="red" style="background:#c62f35;color:#fff">Red</button> <button id="blue" style="background:#1f5fd0;color:#fff">Blue</button> <button id="green" style="background:#1d7a44;color:#fff">Green</button></p>
+<div id="status"></div></main>
+<script>
+for (const n of ['Milk', 'Bread', 'Eggs', 'Rice', 'Apples']) {
+  const r = document.createElement('div'); r.className = 'row'; r.id = 'row-' + n.toLowerCase();
+  r.innerHTML = `<span>${n}</span><button aria-label="Delete ${n}">Delete</button>`;
+  r.querySelector('button').onclick = () => { r.remove(); S.deleted.push(n); say('Deleted ' + n); };
+  items.append(r);
+}
+for (const id of ['red', 'blue', 'green']) document.getElementById(id).onclick = () => { S.clicks.push(id); say(id + ' clicked'); };
+</script></body></html>

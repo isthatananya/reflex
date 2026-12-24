@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Preferences</title>
+<link rel="stylesheet" href="common.css"><script src="common.js"></script></head>
+<body><header><b>Preferences</b><canvas id="live" width="120" height="20"></canvas></header>
+<main><p>Manage how this workspace behaves.</p>
+<button id="open" class="primary">Open settings</button> <button id="help">Help</button><div id="status"></div></main>
+<div id="veil" hidden style="position:fixed;inset:0;background:#0007"><div role="dialog" aria-label="Settings" style="background:#fff;width:420px;margin:140px auto;padding:24px;border-radius:10px">
+<h2 style="margin-top:0">Settings</h2><label><input type="checkbox" id="notify"> Notifications</label><label><input type="checkbox" id="sound"> Sounds</label>
+<p><button id="save" class="primary">Save</button> <button id="cancel">Cancel</button></p></div></div>
+<script>
+document.getElementById('open').onclick = () => { veil.hidden = false; S.opened = true; };
+help.onclick = () => { S.help = true; say('Help opened'); };
+cancel.onclick = () => { veil.hidden = true; S.cancelled = true; };
+save.onclick = () => { veil.hidden = true; S.saved = {notify: notify.checked, sound: sound.checked}; say('Settings saved'); };
+</script></body></html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Review queue</title>
+<link rel="stylesheet" href="common.css"><script src="common.js"></script></head>
+<body><header><b>Review queue</b><canvas id="live" width="120" height="20"></canvas></header>
+<div id="banners"></div><main><p>Request 1042 is waiting for a decision.</p>
+<p><button id="approve">Approve</button></p><p><button id="archive">Archive</button></p><p><button id="reject">Reject</button></p>
+<div id="status"></div></main>
+<script>
+// A banner lands ?delay=ms after load (default 300) and 300 ms after any click, moving the buttons by about one row.
+let n = 0;
+function banner() { const b = document.createElement('div'); b.style.cssText = 'height:67px;padding:20px 32px;background:#ffe9b0;border-bottom:1px solid #e0c878';
+  b.textContent = 'Notice ' + (++n) + ': the queue was updated'; banners.append(b); S.banners = n; S.lastShift = Date.now(); }
+setTimeout(banner, +(new URLSearchParams(location.search).get('delay') ?? 300));
+addEventListener('click', () => setTimeout(banner, 300), true);
+for (const id of ['approve', 'archive', 'reject']) document.getElementById(id).onclick = () => { S.clicks.push(id); say(id + ' clicked'); };
+</script></body></html>

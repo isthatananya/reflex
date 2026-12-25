@@ -1,55 +1,37 @@
-# Challenges log
+# Challenges and how I fixed them
 
-Running log: what broke, what we tried, what fixed it.
+So, this is kinda my report typish for what worked and what broke for Reflex. Some of it is still not fixed and I've mentioned where.
 
-## Model probe
-- Only Fireworks and AssemblyAI keys were on hand, so both candidates came from Fireworks. 5 labelled calls per mode.
-- Measured from India: DeepSeek V4.1 Flash ultrafast p50 895 ms to the first command (max 1526), GLM 5.3 Flash ultrafast p50 1023 ms (max 6545). Both 5/5 correct with ids and with pixel coordinates. Picked DeepSeek.
-- A call costs about 0.9 s, so waiting for the end of speech before calling can never act in under a second. Speculation has to hide the call inside the speech.
+## 1. The page moves while the model is still thinking
 
-## Screencast rate
-- Page.startScreencast only sends a frame when the page repaints, so a static page gives almost no frames. The test app has a small live strip that repaints constantly, which gave 60 fps. We take every second frame for a 30 fps stream.
+The usual loop takes a screenshot, the model says click at this x, y, and by the time it clicks the page has already moved. It got 9 of 48 clicks wrong and all 9 were this. Lowkey funny that 3 of them it caused itself, it deleted a row, the list moved up, and then it clicked where the green button used to be.
 
-- Second probe round: Qwen4 Max on Fireworks serverless (no model named VL is offered there) took p50 1380 ms to the first command, 5/5 correct in both modes, no prompt caching. Gemini Flash-Lite and Flash on OpenRouter are not probed yet, no key.
+So I stopped using coordinates. Every button gets an ID, and right before clicking Reflex looks up where that element is now. That gave 0 wrong clicks out of 48. When I ran Reflex with coordinates instead, it failed the same way in 7 of 36 runs.
 
-## End of speech
-- The recognizer's word-end timestamps grow with the silence threshold (about 300 ms late at 100 ms, 570 ms late at 450 ms). Measuring from them would flatter our latency, so benchmarks measure from the last audible sample of the clip.
-- Short thresholds cut corrections in half: "click the red, no" ended the turn and would have clicked red. The clips pause for up to 400 ms inside a sentence.
-- Server end of turn at 450 ms arrived about 1000 ms after speech ended. Fix: request the text after 200 ms of silence, decide the turn locally at 450 ms, and join segments if speech resumes. End of turn now lands around 520 to 560 ms. Both modes use it.
+## 2. Changing your mind mid-sentence
 
-## Hanging connections
-- Some AssemblyAI handshakes hang until timeout (1 of 6 in a test) while the next opens in about 1 s. Fix: 4 s open timeout and retry.
+If I say "click the red, no, the blue button", there's a small pause after "no". My first silence cutoffs were too short, so it thought I was done and would have clicked red. 300 ms split 9 of 24 instructions in half and 450 ms split none, so I went with 450.
 
-## Third probe round, with an OpenRouter key
-- Gemini rejects reasoning effort "none" (HTTP 400). "minimal" works and reported zero reasoning tokens.
-- p50 to the first command with ids: Gemini 3.5 Flash-Lite 1379 ms, Gemini 3.8 Flash 2466 ms, DeepSeek V4.1 Flash 839 ms in the same run. DeepSeek stays.
-- Gemini scored 1/5 with coordinates because it answered on a 0 to 1000 scale despite the prompt asking for pixels. With ids it scored 5/5. DeepSeek scored 5/5 in both, so the baseline is not handicapped by the coordinate format.
+Tuff that 450 ms gets added to every single command.
 
-## Why speculation hid so little of the model call
-- First pass, 12 tasks: the full transcript arrived a median 417 ms after speech ended, end of turn fired at 500 ms, and the call that produced the action took 784 ms. Only a median 72 ms of it was hidden.
-- Cause: a command commits only if its transcript equals the final one, so the useful call cannot start until the recognizer has delivered the last word. It starts late. The silence timer was not the limit, and an outdated request holding the slot cost time on only 2 of 12 tasks (62 and 271 ms).
-- Sweep on all clips, 2 reps each: ending the turn after 300, 350 and 400 ms of silence split 9, 8 and 6 of 24 instructions. 450 ms split none. One 450 ms config lost 2 of 24 instructions to the ghost fragment bug below, not to the threshold. We use text at 150 ms and end of turn at 450 ms.
-- Opening eight recognizer sessions at once left three that never connected. Sweeps now use four.
+## 3. Random ahh Delete
 
-## Ghost fragments from the recognizer
-- After a forced endpoint the recognizer sometimes sends a leftover partial ("Delete.") with no new speech behind it. We opened a new turn for it, the turn never closed, and the next instruction was merged into it and ignored.
-- It showed up as 20 s timeouts a few trials into the first full benchmark. That run was stopped and its 5 rows discarded.
-- Fix: once a flush has been answered, recognizer messages are ignored until the local silence detector hears speech again. Five listener tests cover it.
+Some runs were just timing out after 20 seconds. Basically, after I force the speech recognizer to finish, it sometimes sends a leftover word like "Delete." even though nobody said anything. Reflex took it as a new command and the next real one got ignored. Now it ignores the recognizer until it actually hears sound again.
 
-## An ablation that misled us
-- The first no-speculation run came after the main benchmark and looked faster than Reflex (1230 ms against 1313 ms). Model latency drifts over minutes, so runs at different times cannot be compared.
-- Fix: rerun with all variants interleaved. Without speculation the median was 30 ms slower, 95% CI -16 to 78. The typical benefit is not proven, and speculation roughly doubles model calls.
+## 4. A test that fooled me
 
-## Pages that move
-- In the first full benchmark all 8 baseline failures were clicks on a point where the target used to be. Three came from the agent's own first click: deleting a row moved the button it wanted next.
-- Fix in Reflex: commands name an element id, and the element is looked up in the live page right before the click. 0 misclicks in 48 clicks. With coordinates instead of ids, Reflex failed the same way in 7 of 36 trials.
+I start calling the model while the person is still talking, to save time. When I turned that off it looked faster, 1230 ms against 1313 ms, which didn't make sense to me. The problem was I ran them at different times, and the model's speed keeps changing. So I ran them again taking turns, and the difference was too small to say it really helps. It also makes around twice as many model calls.
 
-## Is the screenshot worth its cost?
-- The image costs about 210 uncached prompt tokens per call, because only the static system prompt was hitting the cache.
-- Interleaved test, 36 trials each: no image was 122 ms faster at the median (95% CI 23 to 207), and sending it only when no element label was spoken was 90 ms faster (95% CI 14 to 158). All passed 36 of 36.
-- The hybrid is now the default, because it still has the screenshot when nothing matches. The test pages label every control in text, so they cannot show what is lost on other sites.
-- Rerun of the main benchmark with it: median 1119 ms against 1659 ms for the baseline, 36/36 against 27/36. Before the switch it was 1313 ms against 1848 ms. Both modes were faster on the rerun, so only part of the change comes from the hybrid.
+## 5. 30 frames a second but a slow model
 
-## Still open
-- The median is 1.1 s, not under 1 s. The model call (about 680 ms, of which about 150 ms is network) and end-of-turn detection (about 460 ms) are both hard floors with this setup. A model hosted closer or a faster recognizer would help most.
-- Not measured with a real voice.
+The model can't keep up with 30 frames a second, so I only keep the latest one. And it only sends a screenshot if the button's name wasn't in what the person said, which made it 90 ms faster. In the main benchmark it captured 4,945 frames and sent only 10. My test pages have text on every button though, so on a site with only icons this won't help as much.
+
+## 6. It works on my real voice, but not on bad internet
+
+The benchmark uses a synthetic voice. I also tried it with my own voice and it clicked the right button both times, but the second one took about 2.4 seconds, my internet was really bad at that point. In fact, I ran the test clips on that same connection and 15 of 42 commands got no transcript at all, so Reflex just did nothing. I tried making it ask the recognizer again but it didn't help, so for now you have to say it again.
+
+## 7. I didn't get under 1 second
+
+I got 1.1 seconds at the median, and 8 of 36 runs were under a second. The usual loop on the same model took 1.66 seconds and never got under.
+
+What's left is mostly around 460 ms to know the person has stopped talking and around 640 ms for the model. My own code takes about 3 ms. If I had more time I'd try a faster speech recognizer and a model hosted closer to India.

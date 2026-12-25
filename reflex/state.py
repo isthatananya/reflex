@@ -13,22 +13,28 @@ def now() -> float:
 
 
 class Trace:
-    """Append-only JSONL. Buffered; flushed on close so logging never blocks a loop."""
+    """Append-only JSONL. Buffered; written by flush() so logging never blocks a loop."""
 
     def __init__(self, path=None, **tags):
-        self.path, self.tags, self.events = path, tags, []
+        self.path, self.tags, self.events, self.saved = path, tags, [], 0
 
     def log(self, ev: str, **kw) -> dict:
         e = {"t": kw.pop("t", None) or now(), "ev": ev, **kw}
         self.events.append(e)
         return e
 
-    def close(self):
-        if self.path:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.path, "w", encoding="utf-8") as f:
+    def flush(self):
+        if not self.path:
+            return
+        new = not self.saved
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path, "w" if new else "a", encoding="utf-8") as f:
+            if new:
                 f.write(json.dumps({"ev": "meta", **self.tags}) + "\n")
-                f.writelines(json.dumps(e) + "\n" for e in self.events)
+            f.writelines(json.dumps(e) + "\n" for e in self.events[self.saved:])
+        self.saved = len(self.events)
+
+    close = flush
 
 
 @dataclass

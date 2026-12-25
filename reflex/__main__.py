@@ -15,6 +15,13 @@ from .providers import Model
 from .state import State, Trace
 
 
+async def autosave(trace):
+    """Live runs often end with the window being closed, so do not rely on a clean exit."""
+    while True:
+        await asyncio.sleep(1)
+        trace.flush()
+
+
 async def main(a):
     cfg = Config(headless=a.headless)
     srv, base = serve()
@@ -26,7 +33,7 @@ async def main(a):
             obs, listener = Observer(s, b), Listener(s, src)
             await asyncio.gather(obs.start(), model.warm())
             await b.page.goto(a.url or f"{base}/{a.page}.html")
-            loops = [obs.run(), listener.run()]
+            loops = [obs.run(), listener.run(), autosave(trace)]
             if a.mode == "reflex":
                 inf = Infer(s, model)
                 loops += [inf.run(), Executor(s, b, inf).run()]

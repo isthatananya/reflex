@@ -186,7 +186,7 @@ Clicks where the element table had changed between the model's view and the disp
 
 - 36 trials per mode is small. p99 is close to the single worst trial.
 - Every control on the test pages has a text label, which favors the no-image and hybrid modes. Icon-only buttons, canvas content and instructions about appearance were not tested. The hybrid also skips the image when a label matches by accident.
-- All runs were made overnight on a steady connection. The next afternoon, with pings to 1.1.1.1 averaging 374 ms and 1 of 15 lost, 14 of 42 test commands got no transcript within 3 s, across three speech regions and two speech models. Reflex does nothing when no transcript arrives, so the command has to be repeated.
+- All runs were made overnight on a steady connection. The next afternoon, with pings to 1.1.1.1 averaging 374 ms and 1 of 15 lost, 15 of 42 test commands got no transcript before the next one was spoken, across three speech regions and two speech models. Reflex does nothing when no transcript arrives, so the command has to be repeated.
 - Voices are synthetic and the audio is clean. A real voice in a real room was not measured.
 - The pages are our own and simple. A live strip on each page keeps the screencast busy, since a static page sends almost no frames.
 - On drift tasks the banner time is random, uniform over about 0 to 2 s after speech ends, and the same for both modes. All six draws fell between about 0.5 and 1.4 s, which is when the baseline is waiting on the model. Its 0 of 6 there is probably worse than typical.
